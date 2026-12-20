@@ -62,3 +62,26 @@
 
 **Action Taken After 23 December 2026 Review**
 * *(To be added following feedback.)*
+* ---
+
+## Entry 3 — 20 December 2026: Post-Review Corrections (1–5) & Regression Suite
+
+**Context:** Implemented all five technical corrections requested by Dr. C. Rajesh Babu following review of commit `3e5a082` (verified on Python 3.12.14 / SQLite 3.53.1) before expanding the Flask web interface. The 8-scenario replay remains labelled as an initial demonstration and its Week 2 outputs remain preserved.
+
+| Mentor Comment | Change Made | Test / File Evidence | Result |
+| :--- | :--- | :--- | :--- |
+| **1. Revision binding & duplicates** | Added append-only `processed_decisions` table + triggers in `schema.sql`. Added `_check_duplicate_decision`, `_record_decision`, `expected_revision_no`, and `decision_id` to `accept_request`, `return_request`, `reject_request`, `timeout_request`, `coordinator_reassign`, `coordinator_override`, and `close_unresolved` in `workflow.py`. | `scripts/run_regression.py` (`C1_stale_return_rejected`, `C1_stale_reject_rejected`, `C1_stale_coordinator_decisions_rejected`, `C1_duplicate_decision_id_ignored`, `C1_baseline_stale_accept_comparison`) | **PASS** — Stale return/reject/coordinator calls rejected; duplicate `decision_id` returns `DUPLICATE_IGNORED` with 1 allocation; `baseline` stale accept isolated as expected diff. |
+| **2. Authoritative deadline policy** | Enforced deadline check inside `accept_request` (`now_str >= review_deadline` rejected in `revision_bound`) and bound `timeout_request` to `expected_revision_no` using normal `force=False` path. | `C2_deadline_authoritative_boundary`, `C2_stale_timeout_after_resubmit_rejected` | **PASS** — Accept blocked at/after deadline; normal timeout advances at deadline to `F02`; stale timeout after resubmission rejected. |
+| **3. Coverage denominator for overrides** | Split preference-based valid allocations (bipartite maximum matching denominator over active preference graph) from `COORDINATOR_OVERRIDE` allocations without capping percentages. | `C3_override_coverage_separated` | **PASS** — 2 overrides outside prefs reported separately while preference coverage remains `0/1 (0.0%)`. |
+| **4. Field vs. history completeness & counters** | Separated field completeness from expected-event sequence matching / state reconstruction, and added SQL reconciliation of `faculty.allocated_count` against `COUNT(*)` in `allocations`. | `C4_field_vs_history_and_counter_reconciliation` | **PASS** — Partial 1-row slice scored 100% field completeness while failing sequence match; counter tamper (`F02=0`) detected. |
+| **5. Explicit regression suite** | Added `scripts/run_regression.py` saving input, expected outcome, observed outcome, and DB state to `results/regression/`. Exits non-zero on any unexpected `revision_bound` failure. | `results/regression/regression_results.json`, `results/regression/regression_report.md` | **PASS** — `9/9 passed`; exit code `0`. |
+
+**Verification Commands Run (20 December 2026)**
+* `python scripts\run_regression.py` → `=== REGRESSION COMPLETE: 9/9 passed ===`
+* `python scripts\replay.py` → `baseline`: `alloc=4, valid=3/4 (75.0%), stale=1, diary=51`; `revision_bound`: `alloc=4, valid=4/4 (100.0%), stale=0, diary=52` (initial demonstration).
+
+**Unresolved Issues / Next Steps**
+* Expand synthetic dataset into separate development (30) and held-out test (120) history families.
+* Run heavier multi-writer lock contention tests to exercise `LOCK_TIMEOUT` retry exhaustion.
+* Build the Flask web interface (student, faculty, coordinator, and diary views) enforcing actor and role at the application boundary rather than trusting a submitted actor ID.
+* Continue using synthetic records only ahead of the 15 January 2027 evidence freeze and 7 February manuscript submission target.

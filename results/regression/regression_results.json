@@ -1,0 +1,481 @@
+{
+  "total_tests": 9,
+  "passed": 9,
+  "revision_bound_failures": 0,
+  "tests": [
+    {
+      "test_id": "C1_stale_return_rejected",
+      "category": "revision_binding",
+      "mode": "revision_bound",
+      "baseline_expected_diff": false,
+      "passed": true,
+      "input": {
+        "attempt_id": 1,
+        "expected_revision_no": 1,
+        "current_revision_no": 2
+      },
+      "expected": {
+        "returned": false,
+        "outcome": "REJECTED_STALE_REVISION",
+        "request_status": "ACTIVE_REVIEW"
+      },
+      "observed": {
+        "returned": false,
+        "outcome": "REJECTED_STALE_REVISION",
+        "request_status": "ACTIVE_REVIEW"
+      },
+      "db_state": {
+        "requests": [
+          {
+            "request_id": "R1",
+            "request_status": "ACTIVE_REVIEW",
+            "current_revision_no": 2
+          }
+        ],
+        "hops": [
+          {
+            "attempt_id": 1,
+            "request_id": "R1",
+            "faculty_id": "F01",
+            "status": "ACTIVE_REVIEW",
+            "review_deadline": "2026-12-20T16:45:47.852Z"
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 0,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": []
+      }
+    },
+    {
+      "test_id": "C1_stale_reject_rejected",
+      "category": "revision_binding",
+      "mode": "revision_bound",
+      "baseline_expected_diff": false,
+      "passed": true,
+      "input": {
+        "attempt_id": 1,
+        "expected_revision_no": 1,
+        "current_revision_no": 2
+      },
+      "expected": {
+        "rejected": false,
+        "outcome": "REJECTED_STALE_REVISION",
+        "request_status": "ACTIVE_REVIEW"
+      },
+      "observed": {
+        "rejected": false,
+        "outcome": "REJECTED_STALE_REVISION",
+        "request_status": "ACTIVE_REVIEW"
+      },
+      "db_state": {
+        "requests": [
+          {
+            "request_id": "R1",
+            "request_status": "ACTIVE_REVIEW",
+            "current_revision_no": 2
+          }
+        ],
+        "hops": [
+          {
+            "attempt_id": 1,
+            "request_id": "R1",
+            "faculty_id": "F01",
+            "status": "ACTIVE_REVIEW",
+            "review_deadline": "2026-12-20T16:45:47.852Z"
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 0,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": []
+      }
+    },
+    {
+      "test_id": "C1_stale_coordinator_decisions_rejected",
+      "category": "revision_binding",
+      "mode": "revision_bound",
+      "baseline_expected_diff": false,
+      "passed": true,
+      "input": {
+        "request_id": "R1",
+        "expected_revision_no": 1,
+        "current_revision_no": 2
+      },
+      "expected": {
+        "reassign_outcome": "REJECTED_STALE_REVISION",
+        "override_outcome": "REJECTED_STALE_REVISION"
+      },
+      "observed": {
+        "reassign_outcome": "REJECTED_STALE_REVISION",
+        "override_outcome": "REJECTED_STALE_REVISION"
+      },
+      "db_state": {
+        "requests": [
+          {
+            "request_id": "R1",
+            "request_status": "ACTIVE_REVIEW",
+            "current_revision_no": 2
+          }
+        ],
+        "hops": [
+          {
+            "attempt_id": 1,
+            "request_id": "R1",
+            "faculty_id": "F01",
+            "status": "ACTIVE_REVIEW",
+            "review_deadline": "2026-12-20T16:45:47.852Z"
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 0,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": []
+      }
+    },
+    {
+      "test_id": "C1_duplicate_decision_id_ignored",
+      "category": "idempotency",
+      "mode": "revision_bound",
+      "baseline_expected_diff": false,
+      "passed": true,
+      "input": {
+        "decision_id": "d-acc-once",
+        "replayed": true
+      },
+      "expected": {
+        "duplicate": true,
+        "outcome": "DUPLICATE_IGNORED",
+        "allocations_count": 1
+      },
+      "observed": {
+        "duplicate": true,
+        "outcome": "DUPLICATE_IGNORED",
+        "allocations_count": 1
+      },
+      "db_state": {
+        "requests": [
+          {
+            "request_id": "R1",
+            "request_status": "ALLOCATED",
+            "current_revision_no": 2
+          }
+        ],
+        "hops": [
+          {
+            "attempt_id": 1,
+            "request_id": "R1",
+            "faculty_id": "F01",
+            "status": "ACCEPTED",
+            "review_deadline": "2026-12-20T16:45:47.852Z"
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 1,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": [
+          {
+            "request_id": "R1",
+            "faculty_id": "F01",
+            "revision_no": 2,
+            "allocation_source": "FACULTY_ACCEPT"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "C1_baseline_stale_accept_comparison",
+      "category": "baseline_comparison",
+      "mode": "baseline",
+      "baseline_expected_diff": true,
+      "passed": true,
+      "input": {
+        "target_revision_no": 1,
+        "current_revision_no": 2
+      },
+      "expected": {
+        "accepted": true,
+        "stale_accepted": true
+      },
+      "observed": {
+        "accepted": true,
+        "stale_accepted": true
+      },
+      "db_state": {
+        "requests": [
+          {
+            "request_id": "RB1",
+            "request_status": "ALLOCATED",
+            "current_revision_no": 2
+          }
+        ],
+        "hops": [
+          {
+            "attempt_id": 1,
+            "request_id": "RB1",
+            "faculty_id": "F01",
+            "status": "ACCEPTED",
+            "review_deadline": "2026-12-20T16:45:47.993Z"
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 1,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": [
+          {
+            "request_id": "RB1",
+            "faculty_id": "F01",
+            "revision_no": 1,
+            "allocation_source": "FACULTY_ACCEPT"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "C2_deadline_authoritative_boundary",
+      "category": "deadline_policy",
+      "mode": "revision_bound",
+      "baseline_expected_diff": false,
+      "passed": true,
+      "input": {
+        "deadline": "2026-12-20T15:46:48.066Z",
+        "before_ts": "2026-12-20T15:46:47.566Z",
+        "after_ts": "2026-12-20T15:46:48.566Z"
+      },
+      "expected": {
+        "accept_at_deadline": "REJECTED_DEADLINE_EXPIRED",
+        "accept_after_deadline": "REJECTED_DEADLINE_EXPIRED",
+        "timeout_before": false,
+        "timeout_at_deadline": true,
+        "routed_to": "F02"
+      },
+      "observed": {
+        "accept_at_deadline": "REJECTED_DEADLINE_EXPIRED",
+        "accept_after_deadline": "REJECTED_DEADLINE_EXPIRED",
+        "timeout_before": false,
+        "timeout_at_deadline": true,
+        "routed_to": "F02"
+      },
+      "db_state": {
+        "requests": [
+          {
+            "request_id": "RD1",
+            "request_status": "ACTIVE_REVIEW",
+            "current_revision_no": 1
+          }
+        ],
+        "hops": [
+          {
+            "attempt_id": 1,
+            "request_id": "RD1",
+            "faculty_id": "F01",
+            "status": "TIMED_OUT",
+            "review_deadline": "2026-12-20T15:46:48.066Z"
+          },
+          {
+            "attempt_id": 2,
+            "request_id": "RD1",
+            "faculty_id": "F02",
+            "status": "ACTIVE_REVIEW",
+            "review_deadline": "2026-12-20T16:46:48.066Z"
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 0,
+            "max_capacity": 1
+          },
+          {
+            "faculty_id": "F02",
+            "allocated_count": 0,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": []
+      }
+    },
+    {
+      "test_id": "C2_stale_timeout_after_resubmit_rejected",
+      "category": "deadline_policy",
+      "mode": "revision_bound",
+      "baseline_expected_diff": false,
+      "passed": true,
+      "input": {
+        "expected_revision_no": 1,
+        "current_revision_no": 2
+      },
+      "expected": {
+        "timed_out": false,
+        "outcome": "REJECTED_STALE_REVISION"
+      },
+      "observed": {
+        "timed_out": false,
+        "outcome": "REJECTED_STALE_REVISION"
+      },
+      "db_state": {
+        "requests": [
+          {
+            "request_id": "RD1",
+            "request_status": "ACTIVE_REVIEW",
+            "current_revision_no": 2
+          }
+        ],
+        "hops": [
+          {
+            "attempt_id": 1,
+            "request_id": "RD1",
+            "faculty_id": "F01",
+            "status": "TIMED_OUT",
+            "review_deadline": "2026-12-20T15:46:48.066Z"
+          },
+          {
+            "attempt_id": 2,
+            "request_id": "RD1",
+            "faculty_id": "F02",
+            "status": "ACTIVE_REVIEW",
+            "review_deadline": "2026-12-20T16:45:48.131Z"
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 0,
+            "max_capacity": 1
+          },
+          {
+            "faculty_id": "F02",
+            "allocated_count": 0,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": []
+      }
+    },
+    {
+      "test_id": "C3_override_coverage_separated",
+      "category": "coverage_metric",
+      "mode": "revision_bound",
+      "baseline_expected_diff": false,
+      "passed": true,
+      "input": {
+        "pref_feasible_capacity": 1,
+        "coordinator_overrides": 2
+      },
+      "expected": {
+        "preference_valid_allocations": 0,
+        "preference_coverage_pct": 0.0,
+        "coordinator_override_valid_allocations": 2
+      },
+      "observed": {
+        "preference_feasible_capacity": 1,
+        "preference_valid_allocations": 0,
+        "preference_coverage_pct": 0.0,
+        "coordinator_override_valid_allocations": 2
+      },
+      "db_state": {
+        "requests": [
+          {
+            "request_id": "RC1",
+            "request_status": "ALLOCATED",
+            "current_revision_no": 1
+          },
+          {
+            "request_id": "RC2",
+            "request_status": "ALLOCATED",
+            "current_revision_no": 1
+          }
+        ],
+        "hops": [
+          {
+            "attempt_id": 1,
+            "request_id": "RC1",
+            "faculty_id": "F01",
+            "status": "CANCELLED",
+            "review_deadline": "2026-12-20T16:45:48.203Z"
+          },
+          {
+            "attempt_id": 2,
+            "request_id": "RC2",
+            "faculty_id": "F01",
+            "status": "CANCELLED",
+            "review_deadline": "2026-12-20T16:45:48.214Z"
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 0,
+            "max_capacity": 1
+          },
+          {
+            "faculty_id": "F02",
+            "allocated_count": 2,
+            "max_capacity": 2
+          }
+        ],
+        "allocations": [
+          {
+            "request_id": "RC1",
+            "faculty_id": "F02",
+            "revision_no": 1,
+            "allocation_source": "COORDINATOR_OVERRIDE"
+          },
+          {
+            "request_id": "RC2",
+            "faculty_id": "F02",
+            "revision_no": 1,
+            "allocation_source": "COORDINATOR_OVERRIDE"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "C4_field_vs_history_and_counter_reconciliation",
+      "category": "traceability_and_invariants",
+      "mode": "revision_bound",
+      "baseline_expected_diff": false,
+      "passed": true,
+      "input": {
+        "partial_rows": 1,
+        "full_rows": 4,
+        "tampered_faculty_counter": "F02=0"
+      },
+      "expected": {
+        "partial_field_pct": 100.0,
+        "partial_exact_match": false,
+        "full_exact_match": true,
+        "recon_ok": true,
+        "recon_catches_tamper": false
+      },
+      "observed": {
+        "partial_field_pct": 100.0,
+        "partial_exact_match": false,
+        "full_exact_match": true,
+        "recon_ok": true,
+        "recon_catches_tamper": false
+      },
+      "db_state": null
+    }
+  ]
+}

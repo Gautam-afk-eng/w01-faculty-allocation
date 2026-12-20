@@ -172,3 +172,30 @@ BEFORE DELETE ON audit_diary
 BEGIN
     SELECT RAISE(ABORT, 'audit_diary is append-only');
 END;
+-- 9. Append-only idempotency log for faculty/coordinator/system decisions
+CREATE TABLE IF NOT EXISTS processed_decisions (
+    decision_id        TEXT PRIMARY KEY,
+    request_id         TEXT NOT NULL,
+    attempt_id         INTEGER,
+    target_revision_no INTEGER,
+    decision_type      TEXT NOT NULL,
+    actor              TEXT NOT NULL,
+    actor_role         TEXT NOT NULL CHECK (actor_role IN ('STUDENT', 'FACULTY', 'COORDINATOR', 'SYSTEM')),
+    outcome            TEXT NOT NULL,
+    response_json      TEXT NOT NULL,
+    created_at         TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    FOREIGN KEY (request_id) REFERENCES project_requests(request_id),
+    FOREIGN KEY (attempt_id) REFERENCES faculty_requests(attempt_id)
+);
+
+CREATE TRIGGER IF NOT EXISTS trg_decisions_no_update
+BEFORE UPDATE ON processed_decisions
+BEGIN
+    SELECT RAISE(ABORT, 'processed_decisions is append-only');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_decisions_no_delete
+BEFORE DELETE ON processed_decisions
+BEGIN
+    SELECT RAISE(ABORT, 'processed_decisions is append-only');
+END;
