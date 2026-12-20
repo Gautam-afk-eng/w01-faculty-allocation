@@ -163,3 +163,11 @@ Per mentor feedback, raw seat shortages must not be scored as software failures.
 * **Stale decisions accepted:** Count where `allocations.revision_no < project_requests.current_revision_no` (Target: `0` in `revision_bound` mode).
 * **Decision latency:** Elapsed time from hop `activated_at` to `decided_at` (median and min–max range).
 * **Diary traceability:** Percentage of state changes recording `request_id`, `revision_no`, `actor`, `created_at`, `outcome`, and `reason` (Target: `100%`).
+* ## Authoritative Deadline Policy (Added Post-Review)
+
+Expiry takes effect **at** `review_deadline` (`now_utc >= review_deadline`), not only when the timeout handler happens to commit.
+
+* **`accept_request` (`revision_bound` mode):** Checks `now_utc >= review_deadline` inside the `BEGIN IMMEDIATE` transaction before modifying state. If expired, it rejects with `REJECTED_DEADLINE_EXPIRED` even if `timeout_request` has not yet run.
+* **`timeout_request` (normal path, `force=False`):** Refuses to expire before `review_deadline` (`NOT_EXPIRED`), and transitions `ACTIVE_REVIEW` → `TIMED_OUT` at or after `review_deadline`, advancing sequentially to the next actionable preference.
+* **Revision binding on timeout:** `timeout_request` checks `expected_revision_no` against `current_revision_no` so a stale timeout referencing an earlier revision cannot close a resubmitted review.
+* **Approval vs. timeout race:** Because both `accept_request` and `timeout_request` acquire `BEGIN IMMEDIATE` write locks on SQLite, they serialize cleanly—either approval commits first (and timeout returns `IGNORED_NOT_ACTIVE`), or timeout commits first (and approval rejects with `REJECTED_INVALID_STATE` / `REJECTED_DEADLINE_EXPIRED`).

@@ -38,7 +38,7 @@
             "request_id": "R1",
             "faculty_id": "F01",
             "status": "ACTIVE_REVIEW",
-            "review_deadline": "2026-12-20T16:45:47.852Z"
+            "review_deadline": "2026-12-20T17:12:31.172Z"
           }
         ],
         "faculty": [
@@ -86,7 +86,7 @@
             "request_id": "R1",
             "faculty_id": "F01",
             "status": "ACTIVE_REVIEW",
-            "review_deadline": "2026-12-20T16:45:47.852Z"
+            "review_deadline": "2026-12-20T17:12:31.172Z"
           }
         ],
         "faculty": [
@@ -132,7 +132,7 @@
             "request_id": "R1",
             "faculty_id": "F01",
             "status": "ACTIVE_REVIEW",
-            "review_deadline": "2026-12-20T16:45:47.852Z"
+            "review_deadline": "2026-12-20T17:12:31.172Z"
           }
         ],
         "faculty": [
@@ -179,7 +179,7 @@
             "request_id": "R1",
             "faculty_id": "F01",
             "status": "ACCEPTED",
-            "review_deadline": "2026-12-20T16:45:47.852Z"
+            "review_deadline": "2026-12-20T17:12:31.172Z"
           }
         ],
         "faculty": [
@@ -231,7 +231,7 @@
             "request_id": "RB1",
             "faculty_id": "F01",
             "status": "ACCEPTED",
-            "review_deadline": "2026-12-20T16:45:47.993Z"
+            "review_deadline": "2026-12-20T17:12:31.326Z"
           }
         ],
         "faculty": [
@@ -258,9 +258,9 @@
       "baseline_expected_diff": false,
       "passed": true,
       "input": {
-        "deadline": "2026-12-20T15:46:48.066Z",
-        "before_ts": "2026-12-20T15:46:47.566Z",
-        "after_ts": "2026-12-20T15:46:48.566Z"
+        "deadline": "2026-12-20T16:13:31.377Z",
+        "before_ts": "2026-12-20T16:13:30.877Z",
+        "after_ts": "2026-12-20T16:13:31.877Z"
       },
       "expected": {
         "accept_at_deadline": "REJECTED_DEADLINE_EXPIRED",
@@ -290,14 +290,14 @@
             "request_id": "RD1",
             "faculty_id": "F01",
             "status": "TIMED_OUT",
-            "review_deadline": "2026-12-20T15:46:48.066Z"
+            "review_deadline": "2026-12-20T16:13:31.377Z"
           },
           {
             "attempt_id": 2,
             "request_id": "RD1",
             "faculty_id": "F02",
             "status": "ACTIVE_REVIEW",
-            "review_deadline": "2026-12-20T16:46:48.066Z"
+            "review_deadline": "2026-12-20T17:13:31.377Z"
           }
         ],
         "faculty": [
@@ -347,14 +347,14 @@
             "request_id": "RD1",
             "faculty_id": "F01",
             "status": "TIMED_OUT",
-            "review_deadline": "2026-12-20T15:46:48.066Z"
+            "review_deadline": "2026-12-20T16:13:31.377Z"
           },
           {
             "attempt_id": 2,
             "request_id": "RD1",
             "faculty_id": "F02",
             "status": "ACTIVE_REVIEW",
-            "review_deadline": "2026-12-20T16:45:48.131Z"
+            "review_deadline": "2026-12-20T17:12:31.421Z"
           }
         ],
         "faculty": [
@@ -412,14 +412,14 @@
             "request_id": "RC1",
             "faculty_id": "F01",
             "status": "CANCELLED",
-            "review_deadline": "2026-12-20T16:45:48.203Z"
+            "review_deadline": "2026-12-20T17:12:31.470Z"
           },
           {
             "attempt_id": 2,
             "request_id": "RC2",
             "faculty_id": "F01",
             "status": "CANCELLED",
-            "review_deadline": "2026-12-20T16:45:48.214Z"
+            "review_deadline": "2026-12-20T17:12:31.480Z"
           }
         ],
         "faculty": [
