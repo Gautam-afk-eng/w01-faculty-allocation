@@ -38,6 +38,12 @@
 * Documented scope, Mermaid architecture & FSM diagrams, full transition guard table, WAL/`BEGIN IMMEDIATE` retry rules, and capacity-adjusted coverage metric (`valid_allocations / feasible_capacity_limit` via bipartite maximum matching) in `docs/fsm_and_architecture.md`.
 * Implemented `db.py` (independent connections, `BEGIN IMMEDIATE`, `busy_timeout = 5000 ms`, bounded backoff retries strictly on transient lock/busy errors) and `workflow.py` (baseline vs. `revision_bound` toggle, sequential routing, all FSM transitions, diary logging).
 * Built and executed `scripts/replay.py`, spawning two separate OS processes with independent SQLite connections for the `F01` last-slot race.
+* Condensed the Week 1 working plan to 2–3 pages (`24WU0102175_Week1_WorkingPlan_v2.pdf`) incorporating all 13 December mentor refinements ahead of the 23 December review.
+
+**Repository & Submission Evidence (20 December 2026)**
+* **GitHub Repository (Public):** https://github.com/Gautam-afk-eng/w01-faculty-allocation
+* **Branch & Initial Week 2 Commit:** `main` — commit `bbf016e`
+* **Email Submission:** Sent to Dr C. Rajesh Babu via Outlook on Sunday, 20 December 2026 (afternoon IST) with repository link and `24WU0102175_W01_Week2.zip` attached (due to Teams outage).
 
 **Verified Replay Evidence (`python scripts\replay.py`, 20 December 2026)**
 * `baseline`: `alloc=4`, `valid=3/4 (75.0%)`, `over_cap=0`, `stale=1`, `diary=51 (100.0%)`, `stale_rejected=False`, `race_one_winner=True`.
@@ -49,8 +55,10 @@
 2. Current dataset is the 8-scenario starter set; full 150-history split (30 dev / 120 held-out test) is scheduled for Week 3–4.
 3. Timeout demo currently uses `force=True` rather than a live/scheduled deadline sweep.
 4. Multi-writer contention beyond 2 processes (to exercise `LOCK_TIMEOUT` retry exhaustion) is not yet run.
-5. No web UI layer yet (headless engine validated first).
-6. Working plan PDF still needs condensing from 4 pages to 2–3 pages ahead of the 23 December diary review.
+5. No web UI layer yet (headless engine validated first; Flask frontend planned for 21–27 December).
 
-**Mentor Feedback / Next Checkpoint**
-* *(To be added after 23 December 2026 formal diary review.)*
+**Mentor Feedback — 23 December 2026 Review**
+* *(Pending formal review.)*
+
+**Action Taken After 23 December 2026 Review**
+* *(To be added following feedback.)*
