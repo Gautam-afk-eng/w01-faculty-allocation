@@ -1,0 +1,129 @@
+{
+  "dataset_label": "SYNTHETIC_DEMO_ONLY_NO_REAL_CAMPUS_DATA",
+  "version": "week2-starter-v1",
+  "notes": "Small permitted synthetic starter dataset for W01 baseline validation: 3 fictional faculty profiles (total capacity = 4) and 8 student scenarios.",
+  "faculty": [
+    {
+      "faculty_id": "F01",
+      "faculty_code": "SYN-FAC-001",
+      "display_name": "Dr. Faculty Alpha (Synthetic)",
+      "research_area": "Applied AI and Systems",
+      "max_capacity": 1,
+      "is_accepting": 1
+    },
+    {
+      "faculty_id": "F02",
+      "faculty_code": "SYN-FAC-002",
+      "display_name": "Dr. Faculty Beta (Synthetic)",
+      "research_area": "Cybersecurity and Networks",
+      "max_capacity": 2,
+      "is_accepting": 1
+    },
+    {
+      "faculty_id": "F03",
+      "faculty_code": "SYN-FAC-003",
+      "display_name": "Dr. Faculty Gamma (Synthetic)",
+      "research_area": "Data Engineering",
+      "max_capacity": 1,
+      "is_accepting": 1
+    }
+  ],
+  "students": [
+    {
+      "student_id": "S01",
+      "student_code": "SYN-STU-001",
+      "full_name": "Synthetic Student 01",
+      "stream": "AIML",
+      "is_eligible": 1,
+      "project_title": "Adaptive Log Triage Prototype",
+      "initial_evidence_summary": "Problem note and architecture outline v1.",
+      "initial_evidence_ref": "syn_evidence_S01_v1.txt",
+      "ranked_preferences": ["F01", "F02", "F03"],
+      "scenario_tag": "last_slot_race_a"
+    },
+    {
+      "student_id": "S02",
+      "student_code": "SYN-STU-002",
+      "full_name": "Synthetic Student 02",
+      "stream": "AIML",
+      "is_eligible": 1,
+      "project_title": "Telemetry Anomaly Classifier",
+      "initial_evidence_summary": "Dataset summary and baseline plan v1.",
+      "initial_evidence_ref": "syn_evidence_S02_v1.txt",
+      "ranked_preferences": ["F01", "F02", "F03"],
+      "scenario_tag": "last_slot_race_b"
+    },
+    {
+      "student_id": "S03",
+      "student_code": "SYN-STU-003",
+      "full_name": "Synthetic Student 03",
+      "stream": "CSE",
+      "is_eligible": 1,
+      "project_title": "Packet Header Feature Extractor",
+      "initial_evidence_summary": "Initial scope draft v1 requiring revision.",
+      "initial_evidence_ref": "syn_evidence_S03_v1.txt",
+      "ranked_preferences": ["F02", "F03", "F01"],
+      "scenario_tag": "return_revise_stale_approval"
+    },
+    {
+      "student_id": "S04",
+      "student_code": "SYN-STU-004",
+      "full_name": "Synthetic Student 04",
+      "stream": "AIML",
+      "is_eligible": 1,
+      "project_title": "Queue Latency Visualizer",
+      "initial_evidence_summary": "Proposal abstract and milestone list v1.",
+      "initial_evidence_ref": "syn_evidence_S04_v1.txt",
+      "ranked_preferences": ["F01", "F02", "F03"],
+      "scenario_tag": "timeout_advance_next_pref"
+    },
+    {
+      "student_id": "S05",
+      "student_code": "SYN-STU-005",
+      "full_name": "Synthetic Student 05",
+      "stream": "DS",
+      "is_eligible": 1,
+      "project_title": "Synthetic ETL Lineage Checker",
+      "initial_evidence_summary": "Schema note and test plan v1.",
+      "initial_evidence_ref": "syn_evidence_S05_v1.txt",
+      "ranked_preferences": ["F01", "F02", "F03"],
+      "scenario_tag": "exhausted_preferences_coordinator"
+    },
+    {
+      "student_id": "S06",
+      "student_code": "SYN-STU-006",
+      "full_name": "Synthetic Student 06",
+      "stream": "CSE",
+      "is_eligible": 1,
+      "project_title": "Lightweight Access Policy Auditor",
+      "initial_evidence_summary": "Scope outline v1 for reassignment demo.",
+      "initial_evidence_ref": "syn_evidence_S06_v1.txt",
+      "ranked_preferences": ["F02", "F03"],
+      "scenario_tag": "reassignment_and_override"
+    },
+    {
+      "student_id": "S07",
+      "student_code": "SYN-STU-007",
+      "full_name": "Synthetic Student 07",
+      "stream": "AIML",
+      "is_eligible": 0,
+      "project_title": "Unverified Prerequisite Submission",
+      "initial_evidence_summary": "Incomplete eligibility record for guard test.",
+      "initial_evidence_ref": "syn_evidence_S07_v1.txt",
+      "ranked_preferences": ["F03", "F02"],
+      "scenario_tag": "ineligible_student_guard"
+    },
+    {
+      "student_id": "S08",
+      "student_code": "SYN-STU-008",
+      "full_name": "Synthetic Student 08",
+      "stream": "AIML",
+      "is_eligible": 1,
+      "project_title": "Batch Report Consistency Tool",
+      "initial_evidence_summary": "Approved synthetic baseline outline v1.",
+      "initial_evidence_ref": "syn_evidence_S08_v1.txt",
+      "ranked_preferences": ["F03", "F02"],
+      "scenario_tag": "clean_allocation"
+    }
+  ]
+}

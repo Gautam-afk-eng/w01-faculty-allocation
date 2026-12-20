@@ -1,0 +1,367 @@
+{
+  "dataset_label": "SYNTHETIC_DEMO_ONLY_NO_REAL_CAMPUS_DATA",
+  "modes": {
+    "baseline": {
+      "mode": "baseline",
+      "dataset_label": "SYNTHETIC_DEMO_ONLY_NO_REAL_CAMPUS_DATA",
+      "db_file": "data\\w01_replay_baseline.db",
+      "audit_diary_csv": "results\\audit_diary_baseline.csv",
+      "demo_checks": {
+        "last_slot_race_exactly_one_accepted": true,
+        "stale_rev1_decision_rejected": false,
+        "timeout_advanced_to_next_preference": true,
+        "diary_reconstructs_full_history": true,
+        "override_blocked_when_full": true,
+        "no_over_capacity_allocations": true,
+        "append_only_triggers_active": true
+      },
+      "metrics": {
+        "mode": "baseline",
+        "total_allocations": 4,
+        "valid_allocations": 3,
+        "feasible_capacity_limit": 4,
+        "eligible_students_with_prefs": 7,
+        "over_capacity_allocations": 0,
+        "stale_decisions_accepted": 1,
+        "capacity_adjusted_valid_coverage_pct": 75.0,
+        "unadjusted_eligible_allocation_rate_pct": 42.86,
+        "unresolved_total": 4,
+        "unresolved_breakdown": {
+          "CAPACITY_EXHAUSTED": 3,
+          "INELIGIBLE_STUDENT": 1,
+          "POLICY_CLOSURE": 0
+        },
+        "dangling_open_hops": 0,
+        "decision_latency_ms": {
+          "count": 9,
+          "median_ms": 597.0,
+          "min_ms": 8.0,
+          "max_ms": 621.0
+        },
+        "diary_rows": 51,
+        "diary_traceability_pct": 100.0
+      },
+      "race_workers": [
+        {
+          "request_id": "R01",
+          "attempt_id": 1,
+          "accepted": false,
+          "outcome": "REJECTED_CAPACITY",
+          "reason": "F01 full or closed (1/1)",
+          "retries": 0,
+          "connection_id": "proc-race-A",
+          "elapsed_ms": 339.09
+        },
+        {
+          "request_id": "R02",
+          "attempt_id": 2,
+          "faculty_id": "F01",
+          "accepted": true,
+          "stale_accepted": false,
+          "revision_no": 1,
+          "current_revision_no": 1,
+          "outcome": "ALLOCATED",
+          "retries": 0,
+          "connection_id": "proc-race-B",
+          "elapsed_ms": 159.53
+        }
+      ],
+      "stale_approval_attempt": {
+        "request_id": "R03",
+        "attempt_id": 3,
+        "faculty_id": "F02",
+        "accepted": true,
+        "stale_accepted": true,
+        "revision_no": 1,
+        "current_revision_no": 2,
+        "outcome": "STALE_ACCEPTED",
+        "retries": 0,
+        "connection_id": "conn-stale-rev1"
+      },
+      "r03_rev2_accept": null,
+      "r04_timeout_transition": {
+        "request_id": "R04",
+        "timed_out": true,
+        "closed_attempt_id": 4,
+        "status": "ACTIVE_REVIEW",
+        "attempt_id": 8,
+        "faculty_id": "F02",
+        "pref_rank": 2,
+        "retries": 0,
+        "connection_id": "conn-sys-timeout"
+      },
+      "r04_accept": {
+        "request_id": "R04",
+        "attempt_id": 8,
+        "faculty_id": "F02",
+        "accepted": true,
+        "stale_accepted": false,
+        "revision_no": 1,
+        "current_revision_no": 1,
+        "outcome": "ALLOCATED",
+        "retries": 0,
+        "connection_id": "conn-f02-accept-r04"
+      },
+      "r06_reassign": {
+        "request_id": "R06",
+        "reassigned": true,
+        "new_attempt_id": 9,
+        "faculty_id": "F03",
+        "status": "ACTIVE_REVIEW",
+        "retries": 0,
+        "connection_id": "conn-coord-reassign"
+      },
+      "r06_override": {
+        "request_id": "R06",
+        "allocated": true,
+        "faculty_id": "F03",
+        "outcome": "ALLOCATED_OVERRIDE",
+        "retries": 0,
+        "connection_id": "conn-coord-override-r06"
+      },
+      "r08_capacity_block": {
+        "request_id": "R08",
+        "attempt_id": 6,
+        "accepted": false,
+        "outcome": "REJECTED_CAPACITY",
+        "reason": "F03 full or closed (1/1)",
+        "retries": 0,
+        "connection_id": "conn-f03-full-check"
+      },
+      "r05_exhaustion_submit": {
+        "request_id": "R05",
+        "status": "COORDINATOR_REVIEW",
+        "attempt_id": null,
+        "root_cause": "CAPACITY_EXHAUSTED",
+        "retries": 0,
+        "connection_id": "conn-submit-S05"
+      },
+      "r05_override_blocked": {
+        "request_id": "R05",
+        "allocated": false,
+        "outcome": "REJECTED_CAPACITY",
+        "retries": 0,
+        "connection_id": "conn-coord-override-full"
+      },
+      "r07_ineligible_submit": {
+        "request_id": "R07",
+        "status": "COORDINATOR_REVIEW",
+        "attempt_id": null,
+        "root_cause": "INELIGIBLE_STUDENT",
+        "retries": 0,
+        "connection_id": "conn-submit-S07"
+      },
+      "immutability_triggers": {
+        "audit_diary_no_update": true,
+        "audit_diary_no_delete": true,
+        "evidence_no_update": true,
+        "evidence_no_delete": true
+      },
+      "faculty_final_state": [
+        {
+          "faculty_id": "F01",
+          "allocated_count": 1,
+          "max_capacity": 1,
+          "is_accepting": 1
+        },
+        {
+          "faculty_id": "F02",
+          "allocated_count": 2,
+          "max_capacity": 2,
+          "is_accepting": 1
+        },
+        {
+          "faculty_id": "F03",
+          "allocated_count": 1,
+          "max_capacity": 1,
+          "is_accepting": 1
+        }
+      ]
+    },
+    "revision_bound": {
+      "mode": "revision_bound",
+      "dataset_label": "SYNTHETIC_DEMO_ONLY_NO_REAL_CAMPUS_DATA",
+      "db_file": "data\\w01_replay_revision_bound.db",
+      "audit_diary_csv": "results\\audit_diary_revision_bound.csv",
+      "demo_checks": {
+        "last_slot_race_exactly_one_accepted": true,
+        "stale_rev1_decision_rejected": true,
+        "timeout_advanced_to_next_preference": true,
+        "diary_reconstructs_full_history": true,
+        "override_blocked_when_full": true,
+        "no_over_capacity_allocations": true,
+        "append_only_triggers_active": true
+      },
+      "metrics": {
+        "mode": "revision_bound",
+        "total_allocations": 4,
+        "valid_allocations": 4,
+        "feasible_capacity_limit": 4,
+        "eligible_students_with_prefs": 7,
+        "over_capacity_allocations": 0,
+        "stale_decisions_accepted": 0,
+        "capacity_adjusted_valid_coverage_pct": 100.0,
+        "unadjusted_eligible_allocation_rate_pct": 57.14,
+        "unresolved_total": 4,
+        "unresolved_breakdown": {
+          "CAPACITY_EXHAUSTED": 3,
+          "INELIGIBLE_STUDENT": 1,
+          "POLICY_CLOSURE": 0
+        },
+        "dangling_open_hops": 0,
+        "decision_latency_ms": {
+          "count": 9,
+          "median_ms": 534.0,
+          "min_ms": 7.0,
+          "max_ms": 593.0
+        },
+        "diary_rows": 52,
+        "diary_traceability_pct": 100.0
+      },
+      "race_workers": [
+        {
+          "request_id": "R01",
+          "attempt_id": 1,
+          "faculty_id": "F01",
+          "accepted": true,
+          "stale_accepted": false,
+          "revision_no": 1,
+          "current_revision_no": 1,
+          "outcome": "ALLOCATED",
+          "retries": 0,
+          "connection_id": "proc-race-A",
+          "elapsed_ms": 165.8
+        },
+        {
+          "request_id": "R02",
+          "attempt_id": 2,
+          "accepted": false,
+          "outcome": "REJECTED_CAPACITY",
+          "reason": "F01 full or closed (1/1)",
+          "retries": 0,
+          "connection_id": "proc-race-B",
+          "elapsed_ms": 330.97
+        }
+      ],
+      "stale_approval_attempt": {
+        "request_id": "R03",
+        "attempt_id": 3,
+        "accepted": false,
+        "outcome": "REJECTED_STALE_REVISION",
+        "reason": "target_rev=1 != current_rev=2",
+        "retries": 0,
+        "connection_id": "conn-stale-rev1"
+      },
+      "r03_rev2_accept": {
+        "request_id": "R03",
+        "attempt_id": 3,
+        "faculty_id": "F02",
+        "accepted": true,
+        "stale_accepted": false,
+        "revision_no": 2,
+        "current_revision_no": 2,
+        "outcome": "ALLOCATED",
+        "retries": 0,
+        "connection_id": "conn-f02-accept-rev2"
+      },
+      "r04_timeout_transition": {
+        "request_id": "R04",
+        "timed_out": true,
+        "closed_attempt_id": 4,
+        "status": "ACTIVE_REVIEW",
+        "attempt_id": 8,
+        "faculty_id": "F02",
+        "pref_rank": 2,
+        "retries": 0,
+        "connection_id": "conn-sys-timeout"
+      },
+      "r04_accept": {
+        "request_id": "R04",
+        "attempt_id": 8,
+        "faculty_id": "F02",
+        "accepted": true,
+        "stale_accepted": false,
+        "revision_no": 1,
+        "current_revision_no": 1,
+        "outcome": "ALLOCATED",
+        "retries": 0,
+        "connection_id": "conn-f02-accept-r04"
+      },
+      "r06_reassign": {
+        "request_id": "R06",
+        "reassigned": true,
+        "new_attempt_id": 9,
+        "faculty_id": "F03",
+        "status": "ACTIVE_REVIEW",
+        "retries": 0,
+        "connection_id": "conn-coord-reassign"
+      },
+      "r06_override": {
+        "request_id": "R06",
+        "allocated": true,
+        "faculty_id": "F03",
+        "outcome": "ALLOCATED_OVERRIDE",
+        "retries": 0,
+        "connection_id": "conn-coord-override-r06"
+      },
+      "r08_capacity_block": {
+        "request_id": "R08",
+        "attempt_id": 6,
+        "accepted": false,
+        "outcome": "REJECTED_CAPACITY",
+        "reason": "F03 full or closed (1/1)",
+        "retries": 0,
+        "connection_id": "conn-f03-full-check"
+      },
+      "r05_exhaustion_submit": {
+        "request_id": "R05",
+        "status": "COORDINATOR_REVIEW",
+        "attempt_id": null,
+        "root_cause": "CAPACITY_EXHAUSTED",
+        "retries": 0,
+        "connection_id": "conn-submit-S05"
+      },
+      "r05_override_blocked": {
+        "request_id": "R05",
+        "allocated": false,
+        "outcome": "REJECTED_CAPACITY",
+        "retries": 0,
+        "connection_id": "conn-coord-override-full"
+      },
+      "r07_ineligible_submit": {
+        "request_id": "R07",
+        "status": "COORDINATOR_REVIEW",
+        "attempt_id": null,
+        "root_cause": "INELIGIBLE_STUDENT",
+        "retries": 0,
+        "connection_id": "conn-submit-S07"
+      },
+      "immutability_triggers": {
+        "audit_diary_no_update": true,
+        "audit_diary_no_delete": true,
+        "evidence_no_update": true,
+        "evidence_no_delete": true
+      },
+      "faculty_final_state": [
+        {
+          "faculty_id": "F01",
+          "allocated_count": 1,
+          "max_capacity": 1,
+          "is_accepting": 1
+        },
+        {
+          "faculty_id": "F02",
+          "allocated_count": 2,
+          "max_capacity": 2,
+          "is_accepting": 1
+        },
+        {
+          "faculty_id": "F03",
+          "allocated_count": 1,
+          "max_capacity": 1,
+          "is_accepting": 1
+        }
+      ]
+    }
+  }
+}
