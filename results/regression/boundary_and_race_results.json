@@ -1,0 +1,369 @@
+{
+  "total_tests": 7,
+  "passed": 7,
+  "failures": 0,
+  "tests": [
+    {
+      "test_id": "C2_accept_immediately_before_expiry",
+      "passed": true,
+      "input": {
+        "deadline": "2026-12-21T06:35:28.456Z",
+        "now_utc": "2026-12-21T06:35:28.455Z"
+      },
+      "expected": {
+        "accepted": true,
+        "request_status": "ALLOCATED",
+        "allocations": 1,
+        "faculty_allocated_count": 1,
+        "audit_has_accepted": true
+      },
+      "observed": {
+        "accepted": true,
+        "outcome": "ALLOCATED",
+        "request_status": "ALLOCATED",
+        "allocations": 1,
+        "faculty_allocated_count": 1,
+        "audit_has_accepted": true
+      },
+      "state": {
+        "request": {
+          "request_id": "RB1",
+          "request_status": "ALLOCATED",
+          "current_revision_no": 1
+        },
+        "hops": [
+          {
+            "attempt_id": 1,
+            "faculty_id": "F01",
+            "status": "ACCEPTED",
+            "review_deadline": "2026-12-21T06:35:28.456Z",
+            "decided_at": "2026-12-21T06:35:28.455Z"
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 1,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": [
+          {
+            "request_id": "RB1",
+            "faculty_id": "F01",
+            "revision_no": 1,
+            "allocation_source": "FACULTY_ACCEPT"
+          }
+        ],
+        "audit_events": [
+          "REQUEST_CREATED",
+          "REQUEST_SUBMITTED",
+          "PREFERENCE_ACTIVATED",
+          "FACULTY_ACCEPTED"
+        ]
+      }
+    },
+    {
+      "test_id": "C2_accept_at_exact_expiry_independent",
+      "passed": true,
+      "input": {
+        "deadline": "2026-12-21T06:35:28.552Z",
+        "now_utc": "2026-12-21T06:35:28.552Z"
+      },
+      "expected": {
+        "accepted": false,
+        "outcome": "REJECTED_DEADLINE_EXPIRED",
+        "allocations": 0
+      },
+      "observed": {
+        "accepted": false,
+        "outcome": "REJECTED_DEADLINE_EXPIRED",
+        "allocations": 0
+      },
+      "state": {
+        "request": {
+          "request_id": "RA1",
+          "request_status": "ACTIVE_REVIEW",
+          "current_revision_no": 1
+        },
+        "hops": [
+          {
+            "attempt_id": 1,
+            "faculty_id": "F01",
+            "status": "ACTIVE_REVIEW",
+            "review_deadline": "2026-12-21T06:35:28.552Z",
+            "decided_at": null
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 0,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": [],
+        "audit_events": [
+          "REQUEST_CREATED",
+          "REQUEST_SUBMITTED",
+          "PREFERENCE_ACTIVATED",
+          "ACCEPT_REJECTED_EXPIRED"
+        ]
+      }
+    },
+    {
+      "test_id": "C2_accept_after_expiry_independent",
+      "passed": true,
+      "input": {
+        "deadline": "2026-12-21T06:35:28.638Z",
+        "now_utc": "2026-12-21T06:35:28.639Z"
+      },
+      "expected": {
+        "accepted": false,
+        "outcome": "REJECTED_DEADLINE_EXPIRED",
+        "allocations": 0
+      },
+      "observed": {
+        "accepted": false,
+        "outcome": "REJECTED_DEADLINE_EXPIRED",
+        "allocations": 0
+      },
+      "state": {
+        "request": {
+          "request_id": "RP1",
+          "request_status": "ACTIVE_REVIEW",
+          "current_revision_no": 1
+        },
+        "hops": [
+          {
+            "attempt_id": 1,
+            "faculty_id": "F01",
+            "status": "ACTIVE_REVIEW",
+            "review_deadline": "2026-12-21T06:35:28.638Z",
+            "decided_at": null
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 0,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": [],
+        "audit_events": [
+          "REQUEST_CREATED",
+          "REQUEST_SUBMITTED",
+          "PREFERENCE_ACTIVATED",
+          "ACCEPT_REJECTED_EXPIRED"
+        ]
+      }
+    },
+    {
+      "test_id": "C2_order_approval_then_timeout",
+      "passed": true,
+      "input": {
+        "accept_ts": "2026-12-21T06:35:28.616Z",
+        "timeout_ts": "2026-12-21T06:35:28.816Z",
+        "deadline": "2026-12-21T06:35:28.716Z"
+      },
+      "expected": {
+        "accept_outcome": "ALLOCATED",
+        "timeout_outcome": "IGNORED_NOT_ACTIVE",
+        "allocations": 1
+      },
+      "observed": {
+        "accept_outcome": "ALLOCATED",
+        "timeout_outcome": "IGNORED_NOT_ACTIVE",
+        "allocations": 1
+      },
+      "state": {
+        "request": {
+          "request_id": "RO1",
+          "request_status": "ALLOCATED",
+          "current_revision_no": 1
+        },
+        "hops": [
+          {
+            "attempt_id": 1,
+            "faculty_id": "F01",
+            "status": "ACCEPTED",
+            "review_deadline": "2026-12-21T06:35:28.716Z",
+            "decided_at": "2026-12-21T06:35:28.616Z"
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 1,
+            "max_capacity": 1
+          },
+          {
+            "faculty_id": "F02",
+            "allocated_count": 0,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": [
+          {
+            "request_id": "RO1",
+            "faculty_id": "F01",
+            "revision_no": 1,
+            "allocation_source": "FACULTY_ACCEPT"
+          }
+        ],
+        "audit_events": [
+          "REQUEST_CREATED",
+          "REQUEST_SUBMITTED",
+          "PREFERENCE_ACTIVATED",
+          "FACULTY_ACCEPTED"
+        ]
+      }
+    },
+    {
+      "test_id": "C2_order_timeout_then_approval",
+      "passed": true,
+      "input": {
+        "timeout_ts": "2026-12-21T06:35:28.804Z",
+        "accept_ts": "2026-12-21T06:35:28.854Z",
+        "deadline": "2026-12-21T06:35:28.804Z"
+      },
+      "expected": {
+        "timeout_outcome": "TIMED_OUT",
+        "accept_accepted": false,
+        "allocations": 0,
+        "routed_to": "F02"
+      },
+      "observed": {
+        "timeout_outcome": "TIMED_OUT",
+        "accept_outcome": "REJECTED_INVALID_STATE",
+        "allocations": 0,
+        "routed_to": "F02"
+      },
+      "state": {
+        "request": {
+          "request_id": "RO2",
+          "request_status": "ACTIVE_REVIEW",
+          "current_revision_no": 1
+        },
+        "hops": [
+          {
+            "attempt_id": 1,
+            "faculty_id": "F01",
+            "status": "TIMED_OUT",
+            "review_deadline": "2026-12-21T06:35:28.804Z",
+            "decided_at": "2026-12-21T06:35:28.804Z"
+          },
+          {
+            "attempt_id": 2,
+            "faculty_id": "F02",
+            "status": "ACTIVE_REVIEW",
+            "review_deadline": "2026-12-21T07:35:28.804Z",
+            "decided_at": null
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 0,
+            "max_capacity": 1
+          },
+          {
+            "faculty_id": "F02",
+            "allocated_count": 0,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": [],
+        "audit_events": [
+          "REQUEST_CREATED",
+          "REQUEST_SUBMITTED",
+          "PREFERENCE_ACTIVATED",
+          "REVIEW_TIMEOUT",
+          "PREFERENCE_ACTIVATED",
+          "ACCEPT_REJECTED_STATE"
+        ]
+      }
+    },
+    {
+      "test_id": "C2_approval_waits_for_lock_until_after_expiry",
+      "passed": true,
+      "input": {
+        "deadline": "2026-12-21T06:34:29.909Z",
+        "call_started_at": "2026-12-21T06:34:29.113Z",
+        "call_finished_at": "2026-12-21T06:34:30.681Z",
+        "lock_hold_s": 1.5
+      },
+      "expected": {
+        "accepted": false,
+        "outcome": "REJECTED_DEADLINE_EXPIRED",
+        "allocations": 0
+      },
+      "observed": {
+        "accepted": false,
+        "outcome": "REJECTED_DEADLINE_EXPIRED",
+        "allocations": 0
+      },
+      "state": {
+        "request": {
+          "request_id": "RLW",
+          "request_status": "ACTIVE_REVIEW",
+          "current_revision_no": 1
+        },
+        "hops": [
+          {
+            "attempt_id": 1,
+            "faculty_id": "F01",
+            "status": "ACTIVE_REVIEW",
+            "review_deadline": "2026-12-21T06:34:29.909Z",
+            "decided_at": null
+          }
+        ],
+        "faculty": [
+          {
+            "faculty_id": "F01",
+            "allocated_count": 0,
+            "max_capacity": 1
+          }
+        ],
+        "allocations": [],
+        "audit_events": [
+          "REQUEST_CREATED",
+          "REQUEST_SUBMITTED",
+          "PREFERENCE_ACTIVATED",
+          "ACCEPT_REJECTED_EXPIRED"
+        ]
+      }
+    },
+    {
+      "test_id": "C6_canonical_utc_timestamp_validation",
+      "passed": true,
+      "input": {
+        "bad_inputs": [
+          "2026-12-21 10:00:00.000Z",
+          "2026-12-21T10:00:00Z",
+          "2026-12-21T10:00:00.000",
+          "2026-12-21T15:30:00.000+05:30",
+          "not-a-timestamp"
+        ]
+      },
+      "expected": {
+        "all_bad_rejected": true,
+        "equal_instants": true,
+        "subsecond_order": true
+      },
+      "observed": {
+        "bad_results": {
+          "2026-12-21 10:00:00.000Z": "REJECTED",
+          "2026-12-21T10:00:00Z": "REJECTED",
+          "2026-12-21T10:00:00.000": "REJECTED",
+          "2026-12-21T15:30:00.000+05:30": "REJECTED",
+          "not-a-timestamp": "REJECTED"
+        },
+        "equal_instants": true,
+        "subsecond_order": true
+      },
+      "state": null
+    }
+  ]
+}

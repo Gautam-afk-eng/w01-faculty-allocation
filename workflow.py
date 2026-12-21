@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import time
 from datetime import datetime, timedelta, timezone
@@ -13,14 +14,28 @@ VALID_MODES = ("baseline", "revision_bound")
 VALID_UNRESOLVED_CAUSES = ("CAPACITY_EXHAUSTED", "INELIGIBLE_STUDENT", "POLICY_CLOSURE")
 DEFAULT_REVIEW_WINDOW_SECONDS = 3600
 
+_CANONICAL_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+
 
 def _validate_mode(mode: str) -> None:
     if mode not in VALID_MODES:
         raise ValueError(f"mode must be one of {VALID_MODES}, got {mode!r}")
 
 
+def _parse_utc_instant(ts: str) -> datetime:
+    """Validate strict canonical UTC format (YYYY-MM-DDTHH:MM:SS.mmmZ) and return aware datetime."""
+    if not isinstance(ts, str) or not _CANONICAL_UTC_RE.match(ts):
+        raise ValueError(
+            f"Timestamp must be canonical UTC (YYYY-MM-DDTHH:MM:SS.mmmZ), got {ts!r}"
+        )
+    dt = datetime.fromisoformat(ts[:-1] + "+00:00")
+    if dt.tzinfo is None or dt.utcoffset() != timedelta(0):
+        raise ValueError(f"Timestamp must be UTC: {ts!r}")
+    return dt
+
+
 def _deadline_iso(now_str: str, window_seconds: int = DEFAULT_REVIEW_WINDOW_SECONDS) -> str:
-    dt = datetime.fromisoformat(now_str.replace("Z", "+00:00")).astimezone(timezone.utc)
+    dt = _parse_utc_instant(now_str)
     return (dt + timedelta(seconds=window_seconds)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
@@ -488,7 +503,11 @@ def accept_request(
         if simulate_delay_s > 0:
             time.sleep(simulate_delay_s)
 
-        now_str = now_utc or utc_now()
+        # Authoritative time read after acquiring BEGIN IMMEDIATE write lock;
+        # now_utc is strictly for deterministic test injection.
+        now_str = now_utc if now_utc is not None else utc_now()
+        now_dt = _parse_utc_instant(now_str)
+
         dup = _check_duplicate_decision(
             conn, decision_id=decision_id, mode=mode, connection_id=conn_id, now_str=now_str
         )
@@ -562,12 +581,14 @@ def accept_request(
             return _reject("ACCEPT_REJECTED_INELIGIBLE", "REJECTED_INELIGIBLE", "Student is not eligible")
 
         # Authoritative deadline policy in revision_bound: expiry takes effect AT review_deadline
-        if mode == "revision_bound" and hop["review_deadline"] is not None and now_str >= hop["review_deadline"]:
-            return _reject(
-                "ACCEPT_REJECTED_EXPIRED",
-                "REJECTED_DEADLINE_EXPIRED",
-                f"now={now_str} >= review_deadline={hop['review_deadline']}",
-            )
+        if mode == "revision_bound" and hop["review_deadline"] is not None:
+            deadline_dt = _parse_utc_instant(hop["review_deadline"])
+            if now_dt >= deadline_dt:
+                return _reject(
+                    "ACCEPT_REJECTED_EXPIRED",
+                    "REJECTED_DEADLINE_EXPIRED",
+                    f"now={now_str} >= review_deadline={hop['review_deadline']}",
+                )
 
         if faculty["is_accepting"] != 1 or faculty["allocated_count"] >= faculty["max_capacity"]:
             return _reject(
@@ -668,7 +689,9 @@ def return_request(
         raise ValueError("Return reason must not be empty")
 
     def _tx(conn: sqlite3.Connection, conn_id: str) -> dict[str, Any]:
-        now_str = now_utc or utc_now()
+        now_str = now_utc if now_utc is not None else utc_now()
+        _parse_utc_instant(now_str)
+
         dup = _check_duplicate_decision(
             conn, decision_id=decision_id, mode=mode, connection_id=conn_id, now_str=now_str
         )
@@ -891,7 +914,9 @@ def reject_request(
     _validate_mode(mode)
 
     def _tx(conn: sqlite3.Connection, conn_id: str) -> dict[str, Any]:
-        now_str = now_utc or utc_now()
+        now_str = now_utc if now_utc is not None else utc_now()
+        _parse_utc_instant(now_str)
+
         dup = _check_duplicate_decision(
             conn, decision_id=decision_id, mode=mode, connection_id=conn_id, now_str=now_str
         )
@@ -1021,7 +1046,11 @@ def timeout_request(
     _validate_mode(mode)
 
     def _tx(conn: sqlite3.Connection, conn_id: str) -> dict[str, Any]:
-        now_str = now_utc or utc_now()
+        # Authoritative time read after acquiring BEGIN IMMEDIATE write lock;
+        # now_utc is strictly for deterministic test injection.
+        now_str = now_utc if now_utc is not None else utc_now()
+        now_dt = _parse_utc_instant(now_str)
+
         dup = _check_duplicate_decision(
             conn, decision_id=decision_id, mode=mode, connection_id=conn_id, now_str=now_str
         )
@@ -1085,7 +1114,9 @@ def timeout_request(
             )
             return res
 
-        if not force and (hop["review_deadline"] is None or now_str < hop["review_deadline"]):
+        if not force and (
+            hop["review_deadline"] is None or now_dt < _parse_utc_instant(hop["review_deadline"])
+        ):
             return {
                 "request_id": hop["request_id"],
                 "attempt_id": attempt_id,
