@@ -85,3 +85,40 @@
 * Run heavier multi-writer lock contention tests to exercise `LOCK_TIMEOUT` retry exhaustion.
 * Build the Flask web interface (student, faculty, coordinator, and diary views) enforcing actor and role at the application boundary rather than trusting a submitted actor ID.
 * Continue using synthetic records only ahead of the 15 January 2027 evidence freeze and 7 February manuscript submission target.
+* ---
+
+## Entry 4 — 21 December 2026: Boundary, Concurrency, Lock-Wait & Canonical UTC Timestamp Verification
+
+**Context:** Addressed the follow-up boundary, concurrency, and timestamp checks requested by Dr. C. Rajesh Babu after reviewing commit `fc0a9f1`, ahead of the 23 December 2026 cumulative Project Diary review. Earlier entries (1–3) and submitted Week 2 replay files remain preserved unchanged.
+
+**Commit, Environment & Repeatable Execution**
+* **Tested code & evidence commit:** `e2feca6` (following reviewed commit `fc0a9f1` and `197dde6`)
+* **Local execution environment:** Windows (`10.0.26300.10253`), **Python 3.13.7**, **SQLite 3.50.4** *(Note: Entry 3 referenced the mentor's verification runtime, Python 3.12.14 / SQLite 3.53.1; local runs on this workstation use Python 3.13.7 / SQLite 3.50.4.)*
+* **Repeatable command (stdlib only):**
+  ```bat
+  python scripts\run_regression.py && python scripts\run_boundary_and_race_tests.py
+  ```
+* **Observed results:**
+  * `scripts/run_regression.py` → `=== REGRESSION COMPLETE: 9/9 passed ===`
+  * `scripts/run_boundary_and_race_tests.py` → `=== BOUNDARY & RACE SUITE COMPLETE: 7/7 passed ===`
+* **Saved outputs:**
+  * `results/regression/regression_results.json` and `results/regression/regression_report.md`
+  * `results/regression/boundary_and_race_results.json` and `results/regression/boundary_and_race_report.md`
+
+| Mentor Requirement | Change Made | Test ID / File Evidence | Result |
+| :--- | :--- | :--- | :--- |
+| **Deadline policy & write-lock timing** | Kept `now_utc >= review_deadline` consistent across `docs/fsm_and_architecture.md`, `workflow.py`, and reported results; explicitly documented that authoritative time is obtained **after** acquiring the `BEGIN IMMEDIATE` write lock, and that `now_utc` is test-only (omitted in normal app calls). | `docs/fsm_and_architecture.md`, `workflow.py` (`accept_request`, `timeout_request`) | **Done** — Clock read occurs inside the write transaction after lock acquisition. |
+| **Acceptance boundary (independent cases)** | Added three independent single-DB tests for a fresh eligible request: 1 ms before expiry, exactly at expiry, and 1 ms after expiry. Pre-expiry test asserts allocation row, `ALLOCATED` state, `allocated_count = 1`, and `FACULTY_ACCEPTED` audit entry. | `scripts/run_boundary_and_race_tests.py`: `C2_accept_immediately_before_expiry`, `C2_accept_at_exact_expiry_independent`, `C2_accept_after_expiry_independent` (`boundary_and_race_results.json`) | **PASS** — Before succeeds (`ALLOCATED`, counter incremented, audited); at and after reject with `REJECTED_DEADLINE_EXPIRED` and 0 allocations. |
+| **Approval vs. timeout execution orders** | Added separate-connection tests covering both deterministic orders: (a) valid approval before expiry followed by timeout, and (b) timeout at expiry followed by approval. | `C2_order_approval_then_timeout`, `C2_order_timeout_then_approval` (`boundary_and_race_results.json`) | **PASS** — Order A yields `ALLOCATED` then `IGNORED_NOT_ACTIVE` (1 allocation); Order B yields `TIMED_OUT` (routed to `F02`) then rejected approval (0 allocations). |
+| **Approval waiting for write lock until after expiry** | Added a separate-process lock holder (`BEGIN IMMEDIATE` held 1.5 s past a 1 s review window) while `accept_request` runs on the ordinary clock path (`now_utc` omitted) and blocks until after expiry. | `C2_approval_waits_for_lock_until_after_expiry` (`boundary_and_race_results.json`) | **PASS** — Wait-delayed approval reads post-lock time and rejects with `REJECTED_DEADLINE_EXPIRED` and 0 allocations. |
+| **Canonical UTC timestamp handling** | Added strict `_CANONICAL_UTC_RE` (`YYYY-MM-DDTHH:MM:SS.mmmZ`) and `_parse_utc_instant()` returning timezone-aware UTC `datetime` objects for deadline comparisons inside `accept_request` and `timeout_request`. Kept test clock injection separate from normal `utc_now()` calls. | `workflow.py`; `C6_canonical_utc_timestamp_validation` (`boundary_and_race_results.json`) | **PASS** — Noncanonical/naive/non-UTC/invalid inputs rejected (`ValueError`); equal instants and subsecond ordering (`499 ms < 500 ms`) verified. |
+| **Normal timeout & stale events retained** | Retained existing normal-path (`force=False`) timeout, stale-event, split-coverage, and counter-reconciliation regression checks alongside the new suite. | `scripts/run_regression.py` (`regression_results.json`, `regression_report.md`) | **PASS** — `9/9 passed` (baseline stale-approval comparison kept separate). |
+
+**Scope & Limitations Statement**
+These 16 passing checks (9 regression + 7 boundary/race/timestamp) provide reproducible evidence for the specific tested boundary, revision-binding, deadline-ordering, lock-wait, and timestamp cases above. They do **not** establish complete system correctness, research novelty, or final empirical performance.
+
+**Pending Items (Next Stage)**
+* Confirm the 23 December 2026 review sign-off before building the Flask web interface (enforcing actor and role at the application boundary rather than trusting submitted actor IDs).
+* Expand the synthetic dataset into separate development (30) and held-out test (120) history families.
+* Run heavier multi-writer lock-contention tests to exercise `LOCK_TIMEOUT` retry exhaustion.
+* Frame the Scopus-indexed manuscript around a testable research question, fair baseline comparisons, reproducible evaluation, and clearly stated limitations (evidence freeze: **15 January 2027**; submission target: **7 February 2027**; internship completion review: **15 February 2027**).
