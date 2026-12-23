@@ -152,3 +152,38 @@ python scripts\run_http_tests.py
 * **10 Jan 2027:** Final reproducible evaluation and verified evidence freeze.
 * **15 Jan 2027 (23:59 IST):** Mentor-cleared submission to a verified Scopus-indexed venue.
 * **15 Feb 2027:** Internship completion review.
+* ---
+
+## Entry 6 — 24 December 2026: Initial 30/120 Comparative Evaluation & Multiwriter Contention Stress Run
+
+**Branch & Preservation:** Added on `feat/local-flask-prototype` (evaluated against code commit `af2f998`; `main` remains untouched at `a929966` / `e2feca6`, and earlier Week 2 replay files and 28/28 checkpoint outputs remain unchanged).
+
+**Scripts & Evidence Commit:** `675d778` (environment: Windows `10.0.26300.10253`, Python `3.13.7`, SQLite `3.50.4`)
+
+**Repeatable Commands**
+```bat
+python scripts\run_comparative_eval.py
+python scripts\run_lock_contention_stress.py
+```
+
+**Observed Results — Comparative Evaluation (Preliminary Initial Run, 0 unexpected errors)**
+* Saved outputs: `results/eval/dev_30_manifest.json`, `reserved_120_manifest.json`, `comparative_results.json`, `comparative_report.md`, and `independent_label_audit.csv` (`36` stratified rows, `PENDING_MANUAL_REVIEW`).
+* **Development (`N=30`, seed `20261230`):**
+  * `baseline`: valid `13/29` (44.8%), stale executed `12/12`, late accept succeeded `4/8` (50.0%), oracle invariants passed `20/30` (66.7%).
+  * `revision_bound`: valid `29/29`, stale blocked `12/12`, late accept blocked `8/8`, oracle invariants passed `30/30`.
+* **Reserved (`N=120`, seed `20270110`, disjoint IDs/seeds):**
+  * `baseline`: valid `46/116` (39.7%), stale executed `52/52`, late accept succeeded `18/38` (47.4%), oracle invariants passed `74/120` (61.7%).
+  * `revision_bound`: valid `116/116`, stale blocked `52/52`, late accept blocked `38/38`, oracle invariants passed `120/120`.
+* **Methodological note:** `mode="baseline"` disables both revision binding and the in-transaction deadline check inside `accept_request`; stale-decision and post-deadline counts are reported separately. In `compound_mixed`, an earlier stale `accept_request` already allocated the request in `baseline`, leaving only `deadline_expiry_race` post-deadline histories active when the late accept ran (`4/8` dev, `18/38` reserved). Similarly, stale return/reject/timeout execution in `baseline` closed the original hop before the test runner attempted the follow-up accept.
+
+**Observed Results — Multiwriter Contention & Lock-Timeout Probe**
+* Saved outputs: `results/eval/lock_contention_results.json`, `lock_contention_report.md`.
+* `S01_last_seat_8_writers`: **PASS** (`ALLOCATED: 1`, `REJECTED_CAPACITY: 7`, `max=165.66 ms`).
+* `S02_last_seat_16_writers`: **PASS** (`ALLOCATED: 1`, `REJECTED_CAPACITY: 15`, `max=804.71 ms`).
+* `S03_lock_timeout_probe` (12.0 s hold): **PASS** on final allocation state, but `hit_lock_timeout=False` (`elapsed=12115.51 ms`, `outcome=ALLOCATED`, `recovery=None`) because `db.py` waited out the lock without exhausting retries.
+
+**Pending Items (Next Work Block Before 3 Jan Draft / 10 Jan Freeze)**
+* Inspect `db.py` lock-wait budget and re-run `S03` with a longer `--hold-seconds` to exercise true `LOCK_TIMEOUT` retry exhaustion.
+* Complete manual review of the `36` stratified rows in `results/eval/independent_label_audit.csv`.
+* Download and read full-text papers to populate the Related Work comparison table (with DOI/venue/indexing verification and source-by-source citation audit).
+* Draft all manuscript sections for the **3 January 2027 (23:59 IST)** first draft, labelling preliminary runs honestly.
