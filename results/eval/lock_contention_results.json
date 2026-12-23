@@ -1,0 +1,66 @@
+{
+  "git_commit": "af2f998",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.7",
+  "sqlite": "3.50.4",
+  "reproduction_command": "python scripts\\run_lock_contention_stress.py --hold-seconds 12.0",
+  "results": [
+    {
+      "test_id": "S01_last_seat_8_writers",
+      "n_writers": 8,
+      "winners": 1,
+      "outcomes": {
+        "ALLOCATED": 1,
+        "REJECTED_CAPACITY": 7
+      },
+      "db_state": {
+        "allocations": 1,
+        "f01_allocated_count": 1,
+        "audit_rows": 32
+      },
+      "median_ms": 74.06,
+      "max_ms": 165.66,
+      "passed": true
+    },
+    {
+      "test_id": "S02_last_seat_16_writers",
+      "n_writers": 16,
+      "winners": 1,
+      "outcomes": {
+        "ALLOCATED": 1,
+        "REJECTED_CAPACITY": 15
+      },
+      "db_state": {
+        "allocations": 1,
+        "f01_allocated_count": 1,
+        "audit_rows": 64
+      },
+      "median_ms": 183.43,
+      "max_ms": 804.71,
+      "passed": true
+    },
+    {
+      "test_id": "S03_lock_timeout_probe",
+      "hold_seconds": 12.0,
+      "worker_ready": true,
+      "worker_exitcode": 0,
+      "started_at": "2026-12-23T19:31:09.729Z",
+      "finished_at": "2026-12-23T19:31:21.845Z",
+      "elapsed_ms": 12115.51,
+      "call_outcome": "ALLOCATED",
+      "exception_type": null,
+      "exception_message": null,
+      "hit_lock_timeout": false,
+      "db_state_immediately_after": {
+        "allocations": 1,
+        "f01_allocated_count": 1
+      },
+      "recovery_outcome_same_decision_id": null,
+      "final_db_state": {
+        "allocations": 1,
+        "f01_allocated_count": 1
+      },
+      "passed": true
+    }
+  ]
+}
