@@ -122,3 +122,33 @@ These 16 passing checks (9 regression + 7 boundary/race/timestamp) provide repro
 * Expand the synthetic dataset into separate development (30) and held-out test (120) history families.
 * Run heavier multi-writer lock-contention tests to exercise `LOCK_TIMEOUT` retry exhaustion.
 * Frame the Scopus-indexed manuscript around a testable research question, fair baseline comparisons, reproducible evaluation, and clearly stated limitations (evidence freeze: **15 January 2027**; submission target: **7 February 2027**; internship completion review: **15 February 2027**).
+* ---
+
+## Entry 5 — 24 December 2026: Lock-Wait Chronology Fix, Local Flask First Workflow & HTTP Integration Tests
+
+**Branch & Checkpoint Preservation:** Implemented on branch `feat/local-flask-prototype`, preserving `main` untouched at commit `a929966` (Entries 1–4) and tested backend commit `e2feca6`. Earlier Week 2 replay files remain unmodified.
+
+**Tested Code & Evidence Commit:** `8e5fd36` (local environment: Windows `10.0.26300.10253`, Python `3.13.7`, SQLite `3.50.4`, Flask `3.1.3`, Werkzeug `3.1.9`, itsdangerous `2.2.0`)
+
+**Repeatable Commands & Saved Results**
+```bat
+python scripts\run_regression.py
+python scripts\run_boundary_and_race_tests.py
+python scripts\run_http_tests.py
+```
+* `scripts/run_regression.py` → `9/9 passed` (`results/regression/regression_results.json`, `regression_report.md`)
+* `scripts/run_boundary_and_race_tests.py` → `7/7 passed` (`results/regression/boundary_and_race_results.json`, `boundary_and_race_report.md`), updated with explicit lock-holder worker-readiness check (`ready_evt.wait`), worker exit-code assertion, and chronology assertions (`t_start < review_deadline <= t_end`).
+* `scripts/run_http_tests.py` → `12/12 passed` (`results/http/http_test_results.json`, `http_test_report.md`), covering: unauthenticated redirect (`H01`), submit → accept → audited status (`H02`), return → resubmit → reject → reroute to `F02` (`H03`), cross-user/cross-role `403` matrix (`H04`), forged actor/role ignored and forbidden test parameters (`mode`, `baseline`, `now_utc`, `simulate_delay_s`, `force`) rejected with `400` (`H05`), stale revision rejections across accept/return/reject (`H06`), duplicate `decision_id` replay ignored with `409` (`H07`), capacity limit rejection (`H08`), real-clock expiry rejection via backdated test DB row (`H09`), CSRF enforcement (`H10`), business-rule rejections not retried as lock errors (`H11`), and counter/uniqueness/`revision_bound` DB invariants (`H12`).
+
+**Web Prototype & Documentation Updates**
+* Added `app.py`, `requirements.txt`, and 7 offline HTML templates under `templates/` for the local synthetic first workflow (`127.0.0.1` only, `revision_bound` only, server-controlled sessions, CSRF protection, role/ownership/assignment checks on every route).
+* Appended Sections 6 and 7 to `README.md` with both backend test commands, HTTP test command, and local Flask setup steps (`python app.py --reset-demo`).
+
+**Scope & Limitations:** These 28 passing checks cover only the tested synthetic cases and local Flask first workflow using fictional records. Coordinator and full audit-diary web views, the 30 development / 120 reserved synthetic histories, heavier multiwriter `LOCK_TIMEOUT` contention tests, and the full-text related-work comparison remain pending.
+
+**Revised Milestones:**
+* **30 Dec 2026:** Initial comparative tables (`revision_bound` vs. non-revision-bound on 30 development / 120 reserved histories), independent label checks, and related-work comparison table.
+* **3 Jan 2027 (23:59 IST):** Complete first manuscript draft, editable source, PDF, and accessible evidence folder.
+* **10 Jan 2027:** Final reproducible evaluation and verified evidence freeze.
+* **15 Jan 2027 (23:59 IST):** Mentor-cleared submission to a verified Scopus-indexed venue.
+* **15 Feb 2027:** Internship completion review.
