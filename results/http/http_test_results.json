@@ -1,0 +1,177 @@
+{
+  "total_tests": 12,
+  "passed": 12,
+  "failures": 0,
+  "tests": [
+    {
+      "test_id": "H01_unauthenticated_access_blocked",
+      "passed": true,
+      "expected": {
+        "status": "302 to /login for all 3"
+      },
+      "observed": {
+        "student_get": 302,
+        "faculty_get": 302,
+        "student_post": 302
+      }
+    },
+    {
+      "test_id": "H02_happy_path_submit_accept_status",
+      "passed": true,
+      "expected": {
+        "allocations": 1,
+        "faculty_allocated_count": 1,
+        "status": "ALLOCATED"
+      },
+      "observed": {
+        "submit": 302,
+        "accept": 302,
+        "allocations": 1,
+        "faculty_allocated_count": 1,
+        "audited": true
+      }
+    },
+    {
+      "test_id": "H03_return_resubmit_reject_reroute",
+      "passed": true,
+      "expected": {
+        "next_faculty": "F02",
+        "next_status": "ACTIVE_REVIEW"
+      },
+      "observed": {
+        "return": 302,
+        "resubmit": 302,
+        "reject": 302,
+        "next_faculty": "F02",
+        "next_status": "ACTIVE_REVIEW"
+      }
+    },
+    {
+      "test_id": "H04_unauthorized_cross_user_and_role_access",
+      "passed": true,
+      "expected": {
+        "all_status": 403
+      },
+      "observed": {
+        "s2_get_s1": 403,
+        "s2_resub_s1": 403,
+        "f2_get_f1_hop": 403,
+        "f2_decide_f1_hop": 403,
+        "s1_get_faculty": 403,
+        "s1_decide": 403,
+        "f1_submit_student": 403
+      }
+    },
+    {
+      "test_id": "H05_forged_actor_role_and_test_params",
+      "passed": true,
+      "expected": {
+        "created_owner": "S02",
+        "forged_faculty_status": 403,
+        "forbidden_params": 400
+      },
+      "observed": {
+        "created_owner": "S02",
+        "forged_faculty_status": 403,
+        "forbidden_params": {
+          "mode_baseline": 400,
+          "now_utc": 400,
+          "simulate_delay_s": 400,
+          "force": 400
+        }
+      }
+    },
+    {
+      "test_id": "H06_stale_revision_rejected_after_resubmit",
+      "passed": true,
+      "expected": {
+        "all_status": 409,
+        "outcome": "REJECTED_STALE_REVISION"
+      },
+      "observed": {
+        "accept": 409,
+        "return": 409,
+        "reject": 409
+      }
+    },
+    {
+      "test_id": "H11_business_rejections_not_retried_as_lock_failures",
+      "passed": true,
+      "expected": {
+        "stale_audit_events": 3
+      },
+      "observed": {
+        "stale_audit_events": 3
+      }
+    },
+    {
+      "test_id": "H07_duplicate_decision_id_retry",
+      "passed": true,
+      "expected": {
+        "first": 302,
+        "replay": 409,
+        "outcome": "DUPLICATE_IGNORED",
+        "allocations": 1
+      },
+      "observed": {
+        "first": 302,
+        "replay": 409,
+        "allocations": 1,
+        "faculty_allocated_count": 1
+      }
+    },
+    {
+      "test_id": "H08_capacity_limit_enforced",
+      "passed": true,
+      "expected": {
+        "first": 302,
+        "second": 409,
+        "outcome": "REJECTED_CAPACITY",
+        "allocations": 1
+      },
+      "observed": {
+        "first": 302,
+        "second": 409,
+        "allocations": 1
+      }
+    },
+    {
+      "test_id": "H09_deadline_expired_rejected_real_clock",
+      "passed": true,
+      "expected": {
+        "status": 409,
+        "outcome": "REJECTED_DEADLINE_EXPIRED",
+        "allocations": 0
+      },
+      "observed": {
+        "status": 409,
+        "allocations": 0
+      }
+    },
+    {
+      "test_id": "H10_csrf_protection_enforced",
+      "passed": true,
+      "expected": {
+        "status": 400,
+        "outcome": "INVALID_CSRF",
+        "requests_created": 0
+      },
+      "observed": {
+        "status": 400,
+        "requests_created": 0
+      }
+    },
+    {
+      "test_id": "H12_db_invariants_preserved",
+      "passed": true,
+      "expected": {
+        "dbs_checked": 9,
+        "issues": 0
+      },
+      "observed": {
+        "dbs_checked": 9,
+        "issues": {}
+      }
+    }
+  ]
+}

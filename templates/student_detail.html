@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Request <code>{{ req.request_id }}</code></h2>
+<p><strong>Title:</strong> {{ req.project_title }}<br>
+<strong>Status:</strong> <span class="badge">{{ req.request_status }}</span> &nbsp;
+<strong>Current Revision:</strong> {{ req.current_revision_no }}</p>
+
+{% if allocation %}
+<div class="flash">
+  <strong>Allocated</strong> to <code>{{ allocation.faculty_id }}</code> at revision {{ allocation.revision_no }}
+  ({{ allocation.allocation_source }}, {{ allocation.allocated_at }}).
+</div>
+{% endif %}
+
+{% if req.request_status == "RETURNED" %}
+<div class="card">
+  <h3>Resubmit Revised Evidence (Revision {{ req.current_revision_no + 1 }})</h3>
+  <form method="post" action="{{ url_for('student_resubmit', request_id=req.request_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Updated Evidence Summary</label>
+    <textarea name="evidence_summary" rows="3" required></textarea>
+    <label>Updated Evidence Reference</label>
+    <input type="text" name="evidence_ref" placeholder="synth://proposal-v2" required>
+    <button type="submit">Resubmit Evidence</button>
+  </form>
+</div>
+{% endif %}
+
+<h3>Evidence Revisions</h3>
+<table>
+  <tr><th>Rev</th><th>Summary</th><th>Reference</th><th>Submitted (UTC)</th></tr>
+  {% for rv in revisions %}
+  <tr>
+    <td>{{ rv.revision_no }}</td>
+    <td>{{ rv.summary_text }}</td>
+    <td><code>{{ rv.evidence_ref }}</code></td>
+    <td><code>{{ rv.submitted_at }}</code></td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h3>Faculty Review Hops</h3>
+<table>
+  <tr><th>Attempt</th><th>Faculty</th><th>Rank</th><th>Status</th><th>Deadline (UTC)</th><th>Decision Reason</th></tr>
+  {% for h in hops %}
+  <tr>
+    <td>{{ h.attempt_id }}</td>
+    <td>{{ h.faculty_id }}</td>
+    <td>{{ h.pref_rank }}</td>
+    <td><span class="badge">{{ h.status }}</span></td>
+    <td><code>{{ h.review_deadline }}</code></td>
+    <td>{{ h.decision_reason or "-" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h3>Audited Status Trail</h3>
+<table>
+  <tr><th>#</th><th>Event</th><th>Actor</th><th>Rev</th><th>Transition</th><th>Outcome</th><th>Time (UTC)</th></tr>
+  {% for a in audit %}
+  <tr>
+    <td>{{ a.log_id }}</td>
+    <td><code>{{ a.event_type }}</code></td>
+    <td>{{ a.actor }} ({{ a.actor_role }})</td>
+    <td>{{ a.revision_no }}</td>
+    <td>{{ a.from_state or "-" }} &rarr; {{ a.to_state or "-" }}</td>
+    <td><code>{{ a.outcome }}</code></td>
+    <td><code>{{ a.created_at }}</code></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

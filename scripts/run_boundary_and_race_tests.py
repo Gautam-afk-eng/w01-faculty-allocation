@@ -170,27 +170,59 @@ def main() -> None:
 
     # 6. Lock-wait test: approval waits for SQLite write lock until AFTER expiry (uses real wall clock)
     db_lw = _fresh_db("br_lock_wait_expiry", [("F01", 1, 1)], [("S01", 1, ["F01"])])
-    sub_lw = submit_request(db_lw, request_id="RLW", student_id="S01", project_title="LW", evidence_summary="v1", evidence_ref="e1", mode="revision_bound", review_window_seconds=1)
+    sub_lw = submit_request(db_lw, request_id="RLW", student_id="S01", project_title="LW", evidence_summary="v1",
+                            evidence_ref="e1", mode="revision_bound", review_window_seconds=1)
     dl_lw = _snapshot(db_lw, "RLW")["hops"][0]["review_deadline"]
     ctx = mp.get_context("spawn")
     ready_evt = ctx.Event()
     blocker = ctx.Process(target=_hold_lock_and_expire_worker, args=(str(db_lw), 1.5, ready_evt))
     blocker.start()
-    ready_evt.wait(timeout=5.0)
+    ready_ok = ready_evt.wait(timeout=5.0)
+    if not ready_ok:
+        blocker.terminate()
+        blocker.join(timeout=5.0)
+        raise AssertionError("Lock-holder worker did not signal readiness within 5.0 s")
     # Ordinary application path (no now_utc injected) blocks on BEGIN IMMEDIATE until lock releases after deadline
     t_start = utc_now()
-    r_lw = accept_request(db_lw, attempt_id=sub_lw["attempt_id"], faculty_id="F01", target_revision_no=1, decision_id="d-lw-acc", mode="revision_bound", connection_id="conn-lock-wait-accept")
+    r_lw = accept_request(db_lw, attempt_id=sub_lw["attempt_id"], faculty_id="F01", target_revision_no=1,
+                          decision_id="d-lw-acc", mode="revision_bound", connection_id="conn-lock-wait-accept")
     t_end = utc_now()
     blocker.join(timeout=10.0)
+    assert blocker.exitcode == 0, f"Lock-holder worker exited with status {blocker.exitcode}"
+
+    dl_dt = _parse_utc_instant(dl_lw)
+    started_before_expiry = _parse_utc_instant(t_start) < dl_dt
+    finished_after_expiry = _parse_utc_instant(t_end) >= dl_dt
     st_lw = _snapshot(db_lw, "RLW")
     _add(
         "C2_approval_waits_for_lock_until_after_expiry",
         {"deadline": dl_lw, "call_started_at": t_start, "call_finished_at": t_end, "lock_hold_s": 1.5},
-        {"accepted": False, "outcome": "REJECTED_DEADLINE_EXPIRED", "allocations": 0},
-        {"accepted": r_lw["accepted"], "outcome": r_lw["outcome"], "allocations": len(st_lw["allocations"])},
-        r_lw["accepted"] is False and r_lw["outcome"] == "REJECTED_DEADLINE_EXPIRED" and len(st_lw["allocations"]) == 0,
+        {
+            "worker_ready": True,
+            "started_before_expiry": True,
+            "finished_after_expiry": True,
+            "accepted": False,
+            "outcome": "REJECTED_DEADLINE_EXPIRED",
+            "allocations": 0,
+        },
+        {
+            "worker_ready": ready_ok,
+            "started_before_expiry": started_before_expiry,
+            "finished_after_expiry": finished_after_expiry,
+            "accepted": r_lw["accepted"],
+            "outcome": r_lw["outcome"],
+            "allocations": len(st_lw["allocations"]),
+        },
+        ready_ok
+        and started_before_expiry
+        and finished_after_expiry
+        and r_lw["accepted"] is False
+        and r_lw["outcome"] == "REJECTED_DEADLINE_EXPIRED"
+        and len(st_lw["allocations"]) == 0,
         st_lw,
     )
+    assert started_before_expiry, f"Approval did not start before deadline ({t_start} >= {dl_lw})"
+    assert finished_after_expiry, f"Approval did not finish at/after deadline ({t_end} < {dl_lw})"
 
     # 7. Timestamp handling: canonical UTC, equal instants, subsecond boundaries, and invalid/noncanonical inputs
     bad_inputs = [

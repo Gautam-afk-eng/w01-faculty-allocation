@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>HTTP {{ code }} — {{ title }}</h2>
+<div class="err">
+  <strong>Outcome:</strong> <code>{{ outcome }}</code><br>
+  <span>{{ message }}</span>
+</div>
+<p><a href="{{ url_for('index') }}">Return to Dashboard</a></p>
+{% endblock %}

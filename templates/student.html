@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Student Dashboard — {{ student.full_name }} ({{ student.student_id }})</h2>
+<p class="small">Stream: {{ student.stream }} &middot; Eligible: <strong>{{ "Yes" if student.is_eligible == 1 else "No (auto-escalated to coordinator review)" }}</strong></p>
+
+<h3>Ranked Preferences</h3>
+<table>
+  <tr><th>Rank</th><th>Faculty</th><th>Capacity</th><th>Accepting</th></tr>
+  {% for p in prefs %}
+  <tr>
+    <td>{{ p.rank_order }}</td>
+    <td>{{ p.display_name }} ({{ p.faculty_id }})</td>
+    <td>{{ p.allocated_count }}/{{ p.max_capacity }}</td>
+    <td>{{ "Yes" if p.is_accepting == 1 else "No" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<div class="card">
+  <h3>Submit New Project Request</h3>
+  <form method="post" action="{{ url_for('student_submit') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Project Title</label>
+    <input type="text" name="project_title" required>
+    <label>Evidence Summary</label>
+    <textarea name="evidence_summary" rows="3" required></textarea>
+    <label>Evidence Reference (synthetic link/ID)</label>
+    <input type="text" name="evidence_ref" placeholder="synth://proposal-v1" required>
+    <button type="submit">Submit Request</button>
+  </form>
+</div>
+
+<h3>Your Requests</h3>
+{% if requests %}
+<table>
+  <tr><th>Request ID</th><th>Title</th><th>Status</th><th>Revision</th><th>Updated (UTC)</th></tr>
+  {% for r in requests %}
+  <tr>
+    <td><a href="{{ url_for('student_request_detail', request_id=r.request_id) }}"><code>{{ r.request_id }}</code></a></td>
+    <td>{{ r.project_title }}</td>
+    <td><span class="badge">{{ r.request_status }}</span></td>
+    <td>{{ r.current_revision_no }}</td>
+    <td><code>{{ r.updated_at }}</code></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="small">No requests submitted yet.</p>
+{% endif %}
+{% endblock %}

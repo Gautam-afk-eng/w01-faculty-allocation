@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Faculty Dashboard — {{ faculty.display_name }} ({{ faculty.faculty_id }})</h2>
+<p class="small">Area: {{ faculty.research_area }} &middot; Capacity: <strong>{{ faculty.allocated_count }}/{{ faculty.max_capacity }}</strong> &middot; Accepting: {{ "Yes" if faculty.is_accepting == 1 else "No" }}</p>
+
+<h3>Assigned Review Attempts</h3>
+{% if hops %}
+<table>
+  <tr><th>Attempt</th><th>Request</th><th>Student</th><th>Title</th><th>Rev</th><th>Status</th><th>Deadline (UTC)</th></tr>
+  {% for h in hops %}
+  <tr>
+    <td><a href="{{ url_for('faculty_attempt_detail', attempt_id=h.attempt_id) }}">#{{ h.attempt_id }}</a></td>
+    <td><code>{{ h.request_id }}</code></td>
+    <td>{{ h.student_id }}</td>
+    <td>{{ h.project_title }}</td>
+    <td>{{ h.current_revision_no }}</td>
+    <td><span class="badge">{{ h.status }}</span></td>
+    <td><code>{{ h.review_deadline }}</code></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="small">No requests currently assigned to you.</p>
+{% endif %}
+{% endblock %}

@@ -78,3 +78,27 @@ Full details, Mermaid diagrams, and exact transition guards are in [`docs/fsm_an
 | Audit diary rows (completeness) | 51 (100.0%) | 52 (100.0%) |
 
 See [`results/initial_test_results.md`](results/initial_test_results.md) for the full worker timing trace and the list of open gaps planned for Week 3 (expanding to the 30 dev / 120 held-out synthetic histories, wall-clock timeout sweeping, heavy multi-writer lock-timeout stress tests, and UI views).
+## 6. Repeatable Verification Commands
+
+Core backend suites (standard library only):
+```bat
+python scripts\run_regression.py
+python scripts\run_boundary_and_race_tests.py
+```
+
+Local Flask HTTP authorization and invariant suite:
+```bat
+pip install -r requirements.txt
+python scripts\run_http_tests.py
+```
+
+## 7. Local Synthetic Flask Prototype (First Workflow)
+
+Local-only prototype bound to `127.0.0.1` using fictional/synthetic records only (`data/web_demo.db`). It runs in `revision_bound` mode only, reads the server clock after acquiring `BEGIN IMMEDIATE`, and does not expose `baseline`, `now_utc`, `simulate_delay_s`, or forced-timeout controls.
+
+```bat
+pip install -r requirements.txt
+python app.py --reset-demo
+```
+
+Open `http://127.0.0.1:5000` and sign in using the synthetic demo accounts listed on the login page (`student1`/`demo-s01`, `student2`/`demo-s02`, `student3`/`demo-s03`, `faculty1`/`demo-f01`, `faculty2`/`demo-f02`). Coordinator and full diary web views are scheduled after first-workflow sign-off.

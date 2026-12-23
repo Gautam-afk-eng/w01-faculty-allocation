@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Review Attempt #{{ hop.attempt_id }} — <code>{{ req.request_id }}</code></h2>
+<p>
+  <strong>Student:</strong> {{ student.full_name }} ({{ student.student_id }}) &middot; Eligible: {{ "Yes" if student.is_eligible == 1 else "No" }}<br>
+  <strong>Title:</strong> {{ req.project_title }}<br>
+  <strong>Hop Status:</strong> <span class="badge">{{ hop.status }}</span> &nbsp;
+  <strong>Current Revision:</strong> {{ req.current_revision_no }} &nbsp;
+  <strong>Review Deadline (UTC):</strong> <code>{{ hop.review_deadline }}</code>
+</p>
+
+<h3>Evidence Revisions</h3>
+<table>
+  <tr><th>Rev</th><th>Summary</th><th>Reference</th><th>Submitted (UTC)</th></tr>
+  {% for rv in revisions %}
+  <tr>
+    <td>{{ rv.revision_no }}</td>
+    <td>{{ rv.summary_text }}</td>
+    <td><code>{{ rv.evidence_ref }}</code></td>
+    <td><code>{{ rv.submitted_at }}</code></td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% if hop.status in ("ACTIVE_REVIEW", "RESUBMITTED") %}
+<div class="card">
+  <h3>Submit Decision (Bound to Revision {{ req.current_revision_no }})</h3>
+  <p class="small">Decision ID: <code>{{ decision_id }}</code> &middot; Enforced in <code>revision_bound</code> mode with server-clock deadline check after acquiring write lock.</p>
+
+  <form method="post" action="{{ url_for('faculty_decide', attempt_id=hop.attempt_id) }}" style="margin-bottom:12px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="decision_id" value="{{ decision_id }}">
+    <input type="hidden" name="expected_revision_no" value="{{ req.current_revision_no }}">
+    <input type="hidden" name="action" value="accept">
+    <label>Approval Note (optional)</label>
+    <input type="text" name="reason" placeholder="Approved by faculty reviewer">
+    <button type="submit">Accept Revision {{ req.current_revision_no }}</button>
+  </form>
+
+  <form method="post" action="{{ url_for('faculty_decide', attempt_id=hop.attempt_id) }}" style="margin-bottom:12px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="decision_id" value="{{ decision_id }}">
+    <input type="hidden" name="expected_revision_no" value="{{ req.current_revision_no }}">
+    <input type="hidden" name="action" value="return">
+    <label>Return Reason (required)</label>
+    <input type="text" name="reason" placeholder="Clarify methodology or evidence link" required>
+    <button type="submit" class="warn">Return for Revision</button>
+  </form>
+
+  <form method="post" action="{{ url_for('faculty_decide', attempt_id=hop.attempt_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="decision_id" value="{{ decision_id }}">
+    <input type="hidden" name="expected_revision_no" value="{{ req.current_revision_no }}">
+    <input type="hidden" name="action" value="reject">
+    <label>Rejection Reason (optional)</label>
+    <input type="text" name="reason" placeholder="Declined by faculty">
+    <button type="submit" class="danger">Reject &amp; Route Next</button>
+  </form>
+</div>
+{% endif %}
+
+<h3>Audited Status Trail</h3>
+<table>
+  <tr><th>#</th><th>Event</th><th>Actor</th><th>Rev</th><th>Transition</th><th>Outcome</th><th>Time (UTC)</th></tr>
+  {% for a in audit %}
+  <tr>
+    <td>{{ a.log_id }}</td>
+    <td><code>{{ a.event_type }}</code></td>
+    <td>{{ a.actor }} ({{ a.actor_role }})</td>
+    <td>{{ a.revision_no }}</td>
+    <td>{{ a.from_state or "-" }} &rarr; {{ a.to_state or "-" }}</td>
+    <td><code>{{ a.outcome }}</code></td>
+    <td><code>{{ a.created_at }}</code></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

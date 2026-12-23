@@ -7,8 +7,8 @@
       "test_id": "C2_accept_immediately_before_expiry",
       "passed": true,
       "input": {
-        "deadline": "2026-12-21T06:35:28.456Z",
-        "now_utc": "2026-12-21T06:35:28.455Z"
+        "deadline": "2026-12-23T19:15:20.777Z",
+        "now_utc": "2026-12-23T19:15:20.776Z"
       },
       "expected": {
         "accepted": true,
@@ -36,8 +36,8 @@
             "attempt_id": 1,
             "faculty_id": "F01",
             "status": "ACCEPTED",
-            "review_deadline": "2026-12-21T06:35:28.456Z",
-            "decided_at": "2026-12-21T06:35:28.455Z"
+            "review_deadline": "2026-12-23T19:15:20.777Z",
+            "decided_at": "2026-12-23T19:15:20.776Z"
           }
         ],
         "faculty": [
@@ -67,8 +67,8 @@
       "test_id": "C2_accept_at_exact_expiry_independent",
       "passed": true,
       "input": {
-        "deadline": "2026-12-21T06:35:28.552Z",
-        "now_utc": "2026-12-21T06:35:28.552Z"
+        "deadline": "2026-12-23T19:15:20.872Z",
+        "now_utc": "2026-12-23T19:15:20.872Z"
       },
       "expected": {
         "accepted": false,
@@ -91,7 +91,7 @@
             "attempt_id": 1,
             "faculty_id": "F01",
             "status": "ACTIVE_REVIEW",
-            "review_deadline": "2026-12-21T06:35:28.552Z",
+            "review_deadline": "2026-12-23T19:15:20.872Z",
             "decided_at": null
           }
         ],
@@ -115,8 +115,8 @@
       "test_id": "C2_accept_after_expiry_independent",
       "passed": true,
       "input": {
-        "deadline": "2026-12-21T06:35:28.638Z",
-        "now_utc": "2026-12-21T06:35:28.639Z"
+        "deadline": "2026-12-23T19:15:21.065Z",
+        "now_utc": "2026-12-23T19:15:21.066Z"
       },
       "expected": {
         "accepted": false,
@@ -139,7 +139,7 @@
             "attempt_id": 1,
             "faculty_id": "F01",
             "status": "ACTIVE_REVIEW",
-            "review_deadline": "2026-12-21T06:35:28.638Z",
+            "review_deadline": "2026-12-23T19:15:21.065Z",
             "decided_at": null
           }
         ],
@@ -163,9 +163,9 @@
       "test_id": "C2_order_approval_then_timeout",
       "passed": true,
       "input": {
-        "accept_ts": "2026-12-21T06:35:28.616Z",
-        "timeout_ts": "2026-12-21T06:35:28.816Z",
-        "deadline": "2026-12-21T06:35:28.716Z"
+        "accept_ts": "2026-12-23T19:15:21.036Z",
+        "timeout_ts": "2026-12-23T19:15:21.236Z",
+        "deadline": "2026-12-23T19:15:21.136Z"
       },
       "expected": {
         "accept_outcome": "ALLOCATED",
@@ -188,8 +188,8 @@
             "attempt_id": 1,
             "faculty_id": "F01",
             "status": "ACCEPTED",
-            "review_deadline": "2026-12-21T06:35:28.716Z",
-            "decided_at": "2026-12-21T06:35:28.616Z"
+            "review_deadline": "2026-12-23T19:15:21.136Z",
+            "decided_at": "2026-12-23T19:15:21.036Z"
           }
         ],
         "faculty": [
@@ -224,9 +224,9 @@
       "test_id": "C2_order_timeout_then_approval",
       "passed": true,
       "input": {
-        "timeout_ts": "2026-12-21T06:35:28.804Z",
-        "accept_ts": "2026-12-21T06:35:28.854Z",
-        "deadline": "2026-12-21T06:35:28.804Z"
+        "timeout_ts": "2026-12-23T19:15:21.208Z",
+        "accept_ts": "2026-12-23T19:15:21.258Z",
+        "deadline": "2026-12-23T19:15:21.208Z"
       },
       "expected": {
         "timeout_outcome": "TIMED_OUT",
@@ -251,14 +251,14 @@
             "attempt_id": 1,
             "faculty_id": "F01",
             "status": "TIMED_OUT",
-            "review_deadline": "2026-12-21T06:35:28.804Z",
-            "decided_at": "2026-12-21T06:35:28.804Z"
+            "review_deadline": "2026-12-23T19:15:21.208Z",
+            "decided_at": "2026-12-23T19:15:21.208Z"
           },
           {
             "attempt_id": 2,
             "faculty_id": "F02",
             "status": "ACTIVE_REVIEW",
-            "review_deadline": "2026-12-21T07:35:28.804Z",
+            "review_deadline": "2026-12-23T20:15:21.208Z",
             "decided_at": null
           }
         ],
@@ -289,17 +289,23 @@
       "test_id": "C2_approval_waits_for_lock_until_after_expiry",
       "passed": true,
       "input": {
-        "deadline": "2026-12-21T06:34:29.909Z",
-        "call_started_at": "2026-12-21T06:34:29.113Z",
-        "call_finished_at": "2026-12-21T06:34:30.681Z",
+        "deadline": "2026-12-23T19:14:22.296Z",
+        "call_started_at": "2026-12-23T19:14:21.528Z",
+        "call_finished_at": "2026-12-23T19:14:23.112Z",
         "lock_hold_s": 1.5
       },
       "expected": {
+        "worker_ready": true,
+        "started_before_expiry": true,
+        "finished_after_expiry": true,
         "accepted": false,
         "outcome": "REJECTED_DEADLINE_EXPIRED",
         "allocations": 0
       },
       "observed": {
+        "worker_ready": true,
+        "started_before_expiry": true,
+        "finished_after_expiry": true,
         "accepted": false,
         "outcome": "REJECTED_DEADLINE_EXPIRED",
         "allocations": 0
@@ -315,7 +321,7 @@
             "attempt_id": 1,
             "faculty_id": "F01",
             "status": "ACTIVE_REVIEW",
-            "review_deadline": "2026-12-21T06:34:29.909Z",
+            "review_deadline": "2026-12-23T19:14:22.296Z",
             "decided_at": null
           }
         ],

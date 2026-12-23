@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Sign In (Synthetic Local Demo)</h2>
+<p class="small">Fictional accounts only. Do not enter real university credentials or live student data.</p>
+{% if error %}
+  <div class="err">{{ error }}</div>
+{% endif %}
+<form method="post" action="{{ url_for('login') }}" style="max-width:360px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Username</label>
+  <input type="text" name="username" required>
+  <label>Password</label>
+  <input type="password" name="password" required>
+  <button type="submit">Sign In</button>
+</form>
+
+<div class="card">
+  <strong>Demo Accounts (local synthetic DB)</strong>
+  <table>
+    <tr><th>Username</th><th>Password</th><th>Mapped Record</th><th>Role</th></tr>
+    <tr><td><code>student1</code></td><td><code>demo-s01</code></td><td>S01 (Eligible)</td><td>STUDENT</td></tr>
+    <tr><td><code>student2</code></td><td><code>demo-s02</code></td><td>S02 (Eligible)</td><td>STUDENT</td></tr>
+    <tr><td><code>student3</code></td><td><code>demo-s03</code></td><td>S03 (Ineligible)</td><td>STUDENT</td></tr>
+    <tr><td><code>faculty1</code></td><td><code>demo-f01</code></td><td>F01 (Capacity 1)</td><td>FACULTY</td></tr>
+    <tr><td><code>faculty2</code></td><td><code>demo-f02</code></td><td>F02 (Capacity 2)</td><td>FACULTY</td></tr>
+  </table>
+</div>
+{% endblock %}

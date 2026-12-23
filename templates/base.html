@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>W01 Local Prototype — Faculty Allocation</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f6f8; color: #1e293b; }
+    header { background: #0f172a; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header a { color: #93c5fd; text-decoration: none; margin-right: 16px; }
+    main { max-width: 980px; margin: 24px auto; background: #fff; padding: 24px; border-radius: 6px; border: 1px solid #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; }
+    input[type=text], input[type=password], textarea { width: 100%; padding: 8px; box-sizing: border-box; margin: 4px 0 10px; border: 1px solid #94a3b8; border-radius: 4px; }
+    button { padding: 8px 14px; border: none; border-radius: 4px; cursor: pointer; background: #1d4ed8; color: #fff; font-weight: 600; }
+    button.warn { background: #b45309; }
+    button.danger { background: #b91c1c; }
+    button.secondary { background: #475569; }
+    .flash { padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .err { padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; background: #e2e8f0; font-size: 0.85rem; font-family: monospace; }
+    .inline-form { display: inline; }
+    .card { border: 1px solid #cbd5e1; border-radius: 4px; padding: 14px; margin: 14px 0; background: #f8fafc; }
+    .small { font-size: 0.85rem; color: #475569; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <strong>W01 Faculty Allocation</strong> &nbsp;
+    <span class="small" style="color:#cbd5e1;">Local Synthetic Prototype &middot; revision_bound</span>
+  </div>
+  <div>
+    {% if current_user %}
+      {% if current_user.role == "STUDENT" %}
+        <a href="{{ url_for('student_dashboard') }}">Student Home</a>
+      {% else %}
+        <a href="{{ url_for('faculty_dashboard') }}">Faculty Home</a>
+      {% endif %}
+      <span class="small" style="color:#e2e8f0; margin-right:10px;">{{ current_user.display_name }}</span>
+      <form class="inline-form" method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="secondary">Logout</button>
+      </form>
+    {% endif %}
+  </div>
+</header>
+<main>
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="flash">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
