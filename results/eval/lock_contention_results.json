@@ -1,9 +1,9 @@
 {
-  "git_commit": "af2f998",
+  "git_commit": "b42e5c7",
   "os": "Windows-11-10.0.26300-SP0",
   "python": "3.13.7",
   "sqlite": "3.50.4",
-  "reproduction_command": "python scripts\\run_lock_contention_stress.py --hold-seconds 12.0",
+  "reproduction_command": "python scripts\\run_lock_contention_stress.py --hold-seconds 35.0",
   "results": [
     {
       "test_id": "S01_last_seat_8_writers",
@@ -18,8 +18,8 @@
         "f01_allocated_count": 1,
         "audit_rows": 32
       },
-      "median_ms": 74.06,
-      "max_ms": 165.66,
+      "median_ms": 66.18,
+      "max_ms": 155.78,
       "passed": true
     },
     {
@@ -35,27 +35,27 @@
         "f01_allocated_count": 1,
         "audit_rows": 64
       },
-      "median_ms": 183.43,
-      "max_ms": 804.71,
+      "median_ms": 123.33,
+      "max_ms": 471.69,
       "passed": true
     },
     {
       "test_id": "S03_lock_timeout_probe",
-      "hold_seconds": 12.0,
+      "hold_seconds": 35.0,
       "worker_ready": true,
       "worker_exitcode": 0,
-      "started_at": "2026-12-23T19:31:09.729Z",
-      "finished_at": "2026-12-23T19:31:21.845Z",
-      "elapsed_ms": 12115.51,
-      "call_outcome": "ALLOCATED",
-      "exception_type": null,
-      "exception_message": null,
-      "hit_lock_timeout": false,
+      "started_at": "2026-12-24T04:23:48.294Z",
+      "finished_at": "2026-12-24T04:24:22.231Z",
+      "elapsed_ms": 33937.07,
+      "call_outcome": "EXCEPTION:LockTimeoutError",
+      "exception_type": "LockTimeoutError",
+      "exception_message": "LOCK_TIMEOUT after 5 retries on probe-writer: database is locked",
+      "hit_lock_timeout": true,
       "db_state_immediately_after": {
-        "allocations": 1,
-        "f01_allocated_count": 1
+        "allocations": 0,
+        "f01_allocated_count": 0
       },
-      "recovery_outcome_same_decision_id": null,
+      "recovery_outcome_same_decision_id": "ALLOCATED",
       "final_db_state": {
         "allocations": 1,
         "f01_allocated_count": 1
