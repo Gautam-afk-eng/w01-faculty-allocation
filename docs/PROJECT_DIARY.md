@@ -187,3 +187,37 @@ python scripts\run_lock_contention_stress.py
 * Complete manual review of the `36` stratified rows in `results/eval/independent_label_audit.csv`.
 * Download and read full-text papers to populate the Related Work comparison table (with DOI/venue/indexing verification and source-by-source citation audit).
 * Draft all manuscript sections for the **3 January 2027 (23:59 IST)** first draft, labelling preliminary runs honestly.
+* ---
+
+## Entry 7 — 24 December 2026: S03 `LOCK_TIMEOUT` Exhaustion Probe, Latency Percentiles & 36-Row Label Audit Sign-Off
+
+**Branch & Commits:** On `feat/local-flask-prototype` — `36e3646` (35 s `S03` `LOCK_TIMEOUT` probe and stress re-run) and `d3f7e63` (36-row `independent_label_audit.csv` sign-off). Earlier `main` checkpoints (`a929966`, `e2feca6`), Week 2 replay files, the `28/28` checkpoint (`8e5fd36` / `af2f998`), and the initial `12.0 s` stress run (`675d778`) remain preserved.
+
+**Root Cause of Initial 12 s `S03` Wait-Out (`db.py`)**
+* `run_write_tx` uses `max_retries=5` (`6` total attempts: `0..5`), `busy_timeout_ms=5000` per attempt, and `base_delay_s=0.02` exponential backoff with jitter (`time.sleep(delay)`), retrying only transient SQLite lock contention and skipping integrity errors and business-guard rejections.
+* Because a `12.0 s` hold fell inside the ~`30.6–30.7 s` combined wait budget, the earlier run (`675d778`) waited out the lock cleanly in `12115.51 ms` (`ALLOCATED`, `hit_lock_timeout=False`).
+
+**Re-Run Command & Observed Results (`36e3646`)**
+```bat
+python scripts\run_lock_contention_stress.py --hold-seconds 35
+```
+* `S01_last_seat_8_writers`: **PASS** — `ALLOCATED: 1`, `REJECTED_CAPACITY: 7`, `max=155.78 ms` (earlier `12 s` run: `max=165.66 ms`).
+* `S02_last_seat_16_writers`: **PASS** — `ALLOCATED: 1`, `REJECTED_CAPACITY: 15`, `max=471.69 ms` (earlier `12 s` run: `max=804.71 ms`).
+* `S03_lock_timeout_probe` (`35.0 s` hold): **PASS** — `hit_lock_timeout=True`, `outcome=EXCEPTION:LockTimeoutError`, `elapsed=33937.07 ms`, `recovery=ALLOCATED` on retry with the same `decision_id`.
+
+**Additional Metrics Computed from Saved `comparative_results.json` (`af2f998`)**
+* Nearest-rank `p50` / `p95` history wall-clock latency (note: `comparative_report.md` used `statistics.median`):
+  * `dev` (`N=30`): `baseline` `48.1` / `84.4 ms`; `revision_bound` `49.22` / `102.68 ms`.
+  * `reserved` (`N=120`): `baseline` `66.38` / `146.53 ms`; `revision_bound` `63.54` / `152.28 ms`.
+* Reserved `baseline` raw allocation breakdown (`N=120`, `116` expected): `92` raw allocations (`46` valid, `28` stale = `8` `stale_accept` + `20` `compound_mixed`, `18` late = `deadline_expiry_race`), `late_blocked_other=20`, `dup_ignored=28/28`, `0` over-capacity/counter/ineligible/timestamp/lock errors.
+
+**36-Row Stratified Label Audit (`results/eval/independent_label_audit.csv`, `d3f7e63`)**
+* Manually reviewed all `36` sampled rows (`12` `dev`, `24` `reserved`): `baseline` `26/36` `oracle_ok=True`, `10/36` `oracle_ok=False`; `revision_bound` `36/36` `oracle_ok=True`.
+* Rows `11–12` (`DEV-007`, `DEV-010`) and `33–36` (`RES-023`, `RES-026`, `RES-035`, `RES-043`) — all `6` sampled `stale_after_resubmit` rows — were marked `REVIEWED_2026-12-24_BL_UNALLOC` because `baseline` closed the hop via stale return/reject/timeout before the follow-up accept ran (`0` invalid allocation rows, yet valid request unallocated).
+* Remaining `30` rows were marked `REVIEWED_2026-12-24`.
+* Sampling gap noted: the random `stale_after_resubmit` draw picked `3` `stale_return`, `2` `stale_reject`, and `1` `stale_timeout`, omitting `stale_accept` (supplemental check on `comparative_results.json` pending if needed).
+
+**Remaining Items Before 30 Dec / 3 Jan Draft**
+* Download and read full-text papers to complete **Related Work + Table I** (source-by-source citation audit).
+* Finish drafting Sections I–III, IV, V–VII, Fig. 1, Algorithm 1, and Abstract in `24WU0102175_W01_Draft_v1.docx` (exporting editable source + PDF for **3 Jan 2027, 23:59 IST**).
+* Disclose the `baseline` deadline-rule confounder in Sections IV–VI (or run a revision-binding-only ablation before the **10 Jan 2027** freeze if requested).
